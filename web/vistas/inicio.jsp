@@ -619,173 +619,182 @@
                     </div>
                 </div>
 
-                <!-- 2. Cuadrícula de Métricas Clave (KPIs Hospitalarios) -->
-                <div class="kpi-grid">
-                    <!-- KPI 1: Personal Activo -->
-                    <div class="kpi-card">
-                        <div>
-                            <div class="kpi-top-row">
-                                <div class="kpi-label">Personal Activo</div>
-                                <div class="kpi-icon-box kpi-blue">
-                                    <i class="fa fa-user-nurse"></i>
+                <c:set var="rolInicio" value="${sessionScope.rol != null ? sessionScope.rol : 'TECNICO'}"/>
+                <c:set var="esSupervisorInicio" value="${rolInicio == 'ADMINISTRATIVO' || rolInicio == 'DIRECTORA' || rolInicio == 'SUPERVISORA II' || rolInicio == 'SUPERVISORA I'}"/>
+                <c:set var="esAdminInicio" value="${rolInicio == 'ADMINISTRATIVO' || rolInicio == 'DIRECTORA'}"/>
+
+                <c:if test="${esSupervisorInicio}">
+                    <!-- 2. Cuadrícula de Métricas Clave (KPIs Hospitalarios) -->
+                    <div class="kpi-grid">
+                        <!-- KPI 1: Personal Activo -->
+                        <div class="kpi-card">
+                            <div>
+                                <div class="kpi-top-row">
+                                    <div class="kpi-label">Personal Activo</div>
+                                    <div class="kpi-icon-box kpi-blue">
+                                        <i class="fa fa-user-nurse"></i>
+                                    </div>
                                 </div>
+                                <div class="kpi-val">${totalActivos}</div>
+                                <div class="kpi-sub">Colaboradores con expediente activo</div>
                             </div>
-                            <div class="kpi-val">${totalActivos}</div>
-                            <div class="kpi-sub">Colaboradores con expediente activo</div>
+                            <a href="Controlador?accion=directorio" class="kpi-link">
+                                <span>Ver Directorio Oficial</span> <i class="fa fa-arrow-right"></i>
+                            </a>
                         </div>
-                        <a href="Controlador?accion=directorio" class="kpi-link">
-                            <span>Ver Directorio Oficial</span> <i class="fa fa-arrow-right"></i>
-                        </a>
-                    </div>
 
-                    <!-- KPI 2: Solicitudes Pendientes -->
-                    <div class="kpi-card">
-                        <div>
-                            <div class="kpi-top-row">
-                                <div class="kpi-label">Expedientes Pendientes</div>
-                                <div class="kpi-icon-box kpi-amber">
-                                    <i class="fa fa-clock-rotate-left"></i>
+                        <!-- KPI 2: Solicitudes Pendientes -->
+                        <div class="kpi-card">
+                            <div>
+                                <div class="kpi-top-row">
+                                    <div class="kpi-label">Solicitudes Pendientes</div>
+                                    <div class="kpi-icon-box kpi-amber">
+                                        <i class="fa fa-clock-rotate-left"></i>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="kpi-val">${totalPendientes}</div>
-                            <div class="kpi-sub">
-                                <c:choose>
-                                    <c:when test="${totalPendientes > 0}">
-                                        <span class="badge" style="background:#fef3c7; color:#b45309; border:1px solid #fde68a;">Requiere Validación</span>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <span class="badge" style="background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;">Bandeja al día</span>
-                                    </c:otherwise>
-                                </c:choose>
-                            </div>
-                        </div>
-                        <c:choose>
-                            <c:when test="${sessionScope.rol == 'ADMINISTRATIVO'}">
-                                <a href="Controlador?accion=validar" class="kpi-link" style="color:#d97706;">
-                                    <span>Revisar Bandeja de Entrada</span> <i class="fa fa-arrow-right"></i>
-                                </a>
-                            </c:when>
-                            <c:otherwise>
-                                <a href="Controlador?accion=mificha" class="kpi-link">
-                                    <span>Consultar Mi Estado</span> <i class="fa fa-arrow-right"></i>
-                                </a>
-                            </c:otherwise>
-                        </c:choose>
-                    </div>
-
-                    <!-- KPI 3: Servicios Hospitalarios -->
-                    <div class="kpi-card">
-                        <div>
-                            <div class="kpi-top-row">
-                                <div class="kpi-label">Servicios INEN</div>
-                                <div class="kpi-icon-box kpi-green">
-                                    <i class="fa fa-hospital"></i>
+                                <div class="kpi-val">${totalPendientes}</div>
+                                <div class="kpi-sub">
+                                    <c:choose>
+                                        <c:when test="${totalPendientes > 0}">
+                                            <span class="badge" style="background:#fef3c7; color:#b45309; border:1px solid #fde68a;">Requiere Validación</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="badge" style="background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;">Bandeja al día</span>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
-                            </div>
-                            <div class="kpi-val">${totalServicios}</div>
-                            <div class="kpi-sub">Áreas críticas, pisos y consultorios</div>
-                        </div>
-                        <a href="Controlador?accion=servicios" class="kpi-link" style="color:#15803d;">
-                            <span>Ver Rol de Turnos</span> <i class="fa fa-arrow-right"></i>
-                        </a>
-                    </div>
-
-                    <!-- KPI 4: Colegiatura CEP -->
-                    <div class="kpi-card">
-                        <div>
-                            <div class="kpi-top-row">
-                                <div class="kpi-label">Habilitaciones CEP</div>
-                                <div class="kpi-icon-box kpi-sky">
-                                    <i class="fa fa-certificate"></i>
-                                </div>
-                            </div>
-                            <div class="kpi-val">${totalHabilitadosCep}</div>
-                            <div class="kpi-sub">Colegiaturas registradas en el sistema</div>
-                        </div>
-                        <a href="Controlador?accion=directorio" class="kpi-link">
-                            <span>Verificar Padrón Oficial</span> <i class="fa fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 3. Módulos y Accesos Rápidos Principales -->
-                <div class="section-heading-clean">
-                    <i class="fa fa-th-large text-primary"></i> Módulos y Accesos Rápidos del Sistema
-                </div>
-
-                <div class="launcher-grid">
-                    <!-- Tarjeta 1: Directorio Institucional -->
-                    <div class="launcher-card">
-                        <div>
-                            <div class="launcher-icon-circle" style="background:#e0f2fe; color:#00458b;">
-                                <i class="fa fa-users"></i>
-                            </div>
-                            <h3>Directorio de Personal</h3>
-                            <p>Consulte el padrón del personal, plazas, código de marcaje, colegiatura CEP y fichas institucionales.</p>
-                        </div>
-                        <a href="Controlador?accion=directorio" class="btn-launcher-action btn-primary-action">
-                            <i class="fa fa-users"></i> Ingresar al Directorio
-                        </a>
-                    </div>
-
-                    <!-- Tarjeta 2: Rol de Turnos -->
-                    <div class="launcher-card">
-                        <div>
-                            <div class="launcher-icon-circle" style="background:#ecfdf5; color:#047857;">
-                                <i class="fa fa-calendar-alt"></i>
-                            </div>
-                            <h3>Rol de Turnos</h3>
-                            <p>Programación mensual de turnos asistenciales (M, T, N) por servicio hospitalario y reporte de dotación.</p>
-                        </div>
-                        <a href="Controlador?accion=servicios" class="btn-launcher-action btn-primary-action" style="background:#047857;">
-                            <i class="fa fa-calendar-check"></i> Ver Programación
-                        </a>
-                    </div>
-
-                    <!-- Tarjeta 3: Validación de Expedientes (O Mi Ficha) -->
-                    <div class="launcher-card">
-                        <div>
-                            <div class="launcher-icon-circle" style="background:#fffbeb; color:#b45309;">
-                                <i class="fa fa-shield-alt"></i>
                             </div>
                             <c:choose>
-                                <c:when test="${sessionScope.rol == 'ADMINISTRATIVO'}">
-                                    <h3>Validación de Registros</h3>
-                                    <p>Bandeja de verificación de constancias SUNEDU y CEP para la emisión de credenciales provisionales.</p>
+                                <c:when test="${esAdminInicio}">
+                                    <a href="Controlador?accion=validar" class="kpi-link" style="color:#d97706;">
+                                        <span>Revisar Solicitudes</span> <i class="fa fa-arrow-right"></i>
+                                    </a>
                                 </c:when>
                                 <c:otherwise>
-                                    <h3>Mi Ficha de Personal</h3>
-                                    <p>Revise sus datos personales, formación académica, colegiatura CEP y documentos adjuntos.</p>
+                                    <a href="Controlador?accion=fichacontrol" class="kpi-link">
+                                        <span>Ver Ficha de Control</span> <i class="fa fa-arrow-right"></i>
+                                    </a>
                                 </c:otherwise>
                             </c:choose>
                         </div>
-                        <c:choose>
-                            <c:when test="${sessionScope.rol == 'ADMINISTRATIVO'}">
-                                <a href="Controlador?accion=validar" class="btn-launcher-action btn-outline-action" style="color:#b45309; border-color:#fde68a; background:#fffbeb;">
-                                    <i class="fa fa-clipboard-check"></i> Bandeja (${totalPendientes})
-                                </a>
-                            </c:when>
-                            <c:otherwise>
-                                <a href="Controlador?accion=mificha" class="btn-launcher-action btn-outline-action">
-                                    <i class="fa fa-id-card"></i> Mi Ficha
-                                </a>
-                            </c:otherwise>
-                        </c:choose>
-                    </div>
 
-                    <!-- Tarjeta 4: Nueva Ficha de Registro -->
+                        <!-- KPI 3: Servicios Hospitalarios -->
+                        <div class="kpi-card">
+                            <div>
+                                <div class="kpi-top-row">
+                                    <div class="kpi-label">Servicios INEN</div>
+                                    <div class="kpi-icon-box kpi-green">
+                                        <i class="fa fa-hospital"></i>
+                                    </div>
+                                </div>
+                                <div class="kpi-val">${totalServicios}</div>
+                                <div class="kpi-sub">Áreas críticas, pisos y consultorios</div>
+                            </div>
+                            <a href="Controlador?accion=servicios" class="kpi-link" style="color:#15803d;">
+                                <span>Ver Rol de Turnos</span> <i class="fa fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <!-- KPI 4: Colegiatura CEP -->
+                        <div class="kpi-card">
+                            <div>
+                                <div class="kpi-top-row">
+                                    <div class="kpi-label">Habilitaciones CEP</div>
+                                    <div class="kpi-icon-box kpi-sky">
+                                        <i class="fa fa-certificate"></i>
+                                    </div>
+                                </div>
+                                <div class="kpi-val">${totalHabilitadosCep}</div>
+                                <div class="kpi-sub">Colegiaturas registradas en el sistema</div>
+                            </div>
+                            <a href="Controlador?accion=directorio" class="kpi-link">
+                                <span>Verificar Padrón Oficial</span> <i class="fa fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </c:if>
+
+                <!-- 3. Módulos y Accesos Rápidos Principales según el Nivel / Rol -->
+                <div class="section-heading-clean">
+                    <i class="fa fa-th-large text-primary"></i> Apartados Disponibles para su Nivel (${rolInicio})
+                </div>
+
+                <div class="launcher-grid">
+                    <!-- Apartado A: Mi Ficha de Control (Disponible para TODOS los roles) -->
                     <div class="launcher-card">
                         <div>
-                            <div class="launcher-icon-circle" style="background:#f1f5f9; color:#00458b;">
-                                <i class="fa fa-user-plus"></i>
+                            <div class="launcher-icon-circle" style="background:#dcfce7; color:#166534;">
+                                <i class="fa fa-calendar-check"></i>
                             </div>
-                            <h3>Nueva Ficha de Registro</h3>
-                            <p>Formulario oficial guiado en 6 pasos para el alta de nuevos colaboradores licenciados, especialistas o técnicos.</p>
+                            <h3>Mi Ficha de Control</h3>
+                            <p>Consulte el servicio asignado, sus fechas programadas del mes y su hora de ingreso y salida.</p>
                         </div>
-                        <a href="Controlador?accion=registro" target="_blank" class="btn-launcher-action btn-outline-action">
-                            <i class="fa fa-arrow-up-right-from-square"></i> Registrar Personal
+                        <a href="Controlador?accion=fichacontrol" class="btn-launcher-action btn-primary-action" style="background:#059669;">
+                            <i class="fa fa-clock"></i> Ver Ficha de Control
                         </a>
                     </div>
+
+                    <!-- Apartado B: Mi Cuenta / Mi Ficha Personal (Disponible para TODOS los roles) -->
+                    <div class="launcher-card">
+                        <div>
+                            <div class="launcher-icon-circle" style="background:#e0f2fe; color:#0284c7;">
+                                <i class="fa fa-id-card"></i>
+                            </div>
+                            <h3>Mi Cuenta</h3>
+                            <p>Revise su expediente personal, complete sus datos complementarios (tallas, salud ocupacional, locker) y colegiatura.</p>
+                        </div>
+                        <a href="Controlador?accion=mificha" class="btn-launcher-action btn-primary-action">
+                            <i class="fa fa-user-circle"></i> Ingresar a Mi Cuenta
+                        </a>
+                    </div>
+
+                    <c:if test="${esSupervisorInicio}">
+                        <!-- Apartado C: Directorio Institucional -->
+                        <div class="launcher-card">
+                            <div>
+                                <div class="launcher-icon-circle" style="background:#eff6ff; color:#00458b;">
+                                    <i class="fa fa-users"></i>
+                                </div>
+                                <h3>Directorio y Roles</h3>
+                                <p>Consulte el padrón del personal activo, cargos, niveles jerárquicos (Supervisora I, II, Directora) y servicios.</p>
+                            </div>
+                            <a href="Controlador?accion=directorio" class="btn-launcher-action btn-outline-action">
+                                <i class="fa fa-users"></i> Ver Directorio
+                            </a>
+                        </div>
+
+                        <!-- Apartado D: Rol de Turnos o Solicitudes de Registro -->
+                        <c:choose>
+                            <c:when test="${esAdminInicio}">
+                                <div class="launcher-card">
+                                    <div>
+                                        <div class="launcher-icon-circle" style="background:#fffbeb; color:#b45309;">
+                                            <i class="fa fa-shield-alt"></i>
+                                        </div>
+                                        <h3>Solicitudes de Registro</h3>
+                                        <p>Bandeja de revisión de nuevas fichas enviadas para aprobar su ingreso al directorio y asignar su nivel.</p>
+                                    </div>
+                                    <a href="Controlador?accion=validar" class="btn-launcher-action btn-outline-action" style="color:#b45309; border-color:#fde68a; background:#fffbeb;">
+                                        <i class="fa fa-clipboard-check"></i> Solicitudes (${totalPendientes})
+                                    </a>
+                                </div>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="launcher-card">
+                                    <div>
+                                        <div class="launcher-icon-circle" style="background:#ecfdf5; color:#047857;">
+                                            <i class="fa fa-calendar-alt"></i>
+                                        </div>
+                                        <h3>Rol de Turnos</h3>
+                                        <p>Programación mensual de turnos asistenciales por servicio hospitalario y supervisión de dotación.</p>
+                                    </div>
+                                    <a href="Controlador?accion=servicios" class="btn-launcher-action btn-outline-action">
+                                        <i class="fa fa-calendar-alt"></i> Programar Turnos
+                                    </a>
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
+                    </c:if>
                 </div>
 
                 <!-- 4. Paneles de Supervisión y Control (2 Columnas) -->

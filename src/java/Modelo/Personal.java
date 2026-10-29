@@ -70,8 +70,10 @@ public class Personal {
     private String archivoHabilitacion;
     private String archivoDni;
 
-    // Estado de Validación del Registro
+    // Estado de Validación del Registro y Nivel/Rol de Acceso
     private String estadoValidacion; // PENDIENTE, APROBADO, OBSERVADO, RECHAZADO
+    private String rolSistema;       // TECNICO, LICENCIADO, SUPERVISORA I, SUPERVISORA II, DIRECTORA, ADMINISTRATIVO
+    private String nombreUsuario;
 
     // Ficha Complementaria (Mi Cuenta / Mi Ficha: Bienestar, Salud Ocupacional INEN y Locker)
     private String estadoCivil;
@@ -90,9 +92,9 @@ public class Personal {
         this.grupoOcupacional = "LICENCIADO";
         this.cargo = "ENFERMERA/O";
         this.regimen = "CAS REGULAR";
-        this.celularInstitucional = "000000000";
+        this.celularInstitucional = "NO TIENE";
         this.codigoMarcaje = "0000";
-        this.universidadInstituto = "NO ESPECIFICADO";
+        this.universidadInstituto = "NO APLICA";
         this.tieneEspecialidad = "NO";
         this.tramiteCepEsp1 = "NO APLICA";
         this.tieneEspecialidad2 = "NO";
@@ -103,7 +105,7 @@ public class Personal {
         this.tieneDoctorado = "NO";
         this.mencionDoctorado = "NINGUNA";
         this.estadoDoctorado = "NINGUNO";
-        this.idiomas = "ESPAÑOL (NATIVO)";
+        this.idiomas = "NINGUNO";
         this.colegiaturaCep = "0000";
         this.estadoHabilitacion = "HABIL";
         this.fotoPerfil = "default_nurse.png";
@@ -111,6 +113,8 @@ public class Personal {
         this.archivoHabilitacion = "constancia_cep.pdf";
         this.archivoDni = "documento_identidad.pdf";
         this.estadoValidacion = "PENDIENTE";
+        this.rolSistema = "LICENCIADO";
+        this.nombreUsuario = "";
         this.estadoCivil = "POR COMPLETAR";
         this.numeroHijos = 0;
         this.tallaChaqueta = "POR COMPLETAR";
@@ -303,6 +307,15 @@ public class Personal {
 
     public String getEstadoValidacion() { return estadoValidacion; }
     public void setEstadoValidacion(String estadoValidacion) { this.estadoValidacion = estadoValidacion; }
+
+    public String getEstadoRegistro() { return estadoValidacion; }
+    public void setEstadoRegistro(String estadoRegistro) { this.estadoValidacion = estadoRegistro; }
+
+    public String getRolSistema() { return rolSistema; }
+    public void setRolSistema(String rolSistema) { this.rolSistema = rolSistema; }
+
+    public String getNombreUsuario() { return nombreUsuario; }
+    public void setNombreUsuario(String nombreUsuario) { this.nombreUsuario = nombreUsuario; }
 
     public String getEstadoCivil() { return estadoCivil; }
     public void setEstadoCivil(String estadoCivil) { this.estadoCivil = estadoCivil; }

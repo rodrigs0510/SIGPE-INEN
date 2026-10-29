@@ -149,26 +149,40 @@
                     </div>
                 </div>
 
+                <!-- Alertas de Gestión de Roles / Directorio -->
+                <c:if test="${not empty mensajeExito}">
+                    <div style="background: #dcfce7; border: 1.5px solid #86efac; color: #166534; padding: 0.9rem 1.25rem; border-radius: 12px; margin-bottom: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 0.6rem;">
+                        <i class="fa fa-check-circle" style="font-size: 1.2rem;"></i>
+                        <span>${mensajeExito}</span>
+                    </div>
+                </c:if>
+                <c:if test="${not empty error}">
+                    <div style="background: #fee2e2; border: 1.5px solid #fca5a5; color: #991b1b; padding: 0.9rem 1.25rem; border-radius: 12px; margin-bottom: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 0.6rem;">
+                        <i class="fa fa-exclamation-circle" style="font-size: 1.2rem;"></i>
+                        <span>${error}</span>
+                    </div>
+                </c:if>
+
                 <!-- Resumen por los 3 Grupos Ocupacionales del Departamento de Enfermería (Google Guava Multimap) -->
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.35rem;">
                     <div style="background: #ffffff; border: 1px solid #bfdbfe; border-left: 5px solid #004884; border-radius: 12px; padding: 0.95rem 1.2rem; display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase;">1. Licenciados(as) en Enfermería</div>
-                            <div style="font-size: 0.78rem; color: #0284c7; font-weight: 600;">General y Especialistas (CEP 6 dígitos)</div>
+                            <div style="font-size: 0.78rem; color: #0284c7; font-weight: 600;">Enfermera/o y Especialistas</div>
                         </div>
                         <span style="font-size: 1.55rem; font-weight: 900; color: #004884;">${totalGrupoLicenciado != null ? totalGrupoLicenciado : 0}</span>
                     </div>
                     <div style="background: #ffffff; border: 1px solid #bae6fd; border-left: 5px solid #0284c7; border-radius: 12px; padding: 0.95rem 1.2rem; display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase;">2. Técnicos(as) en Enfermería</div>
-                            <div style="font-size: 0.78rem; color: #0369a1; font-weight: 600;">Técnica/o y Auxiliar (CEP 0000)</div>
+                            <div style="font-size: 0.78rem; color: #0369a1; font-weight: 600;">Personal Técnico Asistencial</div>
                         </div>
                         <span style="font-size: 1.55rem; font-weight: 900; color: #0284c7;">${totalGrupoTecnico != null ? totalGrupoTecnico : 0}</span>
                     </div>
                     <div style="background: #ffffff; border: 1px solid #bbf7d0; border-left: 5px solid #16a34a; border-radius: 12px; padding: 0.95rem 1.2rem; display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase;">3. Personal Administrativo</div>
-                            <div style="font-size: 0.78rem; color: #15803d; font-weight: 600;">CAS / Nombrado (Sin Terceros)</div>
+                            <div style="font-size: 0.78rem; color: #15803d; font-weight: 600;">Gestión y Soporte del Departamento</div>
                         </div>
                         <span style="font-size: 1.55rem; font-weight: 900; color: #16a34a;">${totalGrupoAdministrativo != null ? totalGrupoAdministrativo : 0}</span>
                     </div>
@@ -180,7 +194,7 @@
                         <input type="hidden" name="accion" value="directorio">
                         <div style="flex: 1; min-width: 280px; position: relative;">
                             <i class="fa fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748b;"></i>
-                            <input type="text" name="filtro" value="${filtroActual}" placeholder="Buscar por Nombre, DNI, Marcaje o Cargo..." style="width: 100%; height: 44px; border-radius: 8px; border: 1.5px solid #cbd5e1; padding-left: 2.5rem; padding-right: 1rem; font-size: 0.9rem; outline: none;">
+                            <input type="text" name="filtro" value="${filtroActual}" placeholder="Buscar por Nombre, DNI, Cargo, Nivel o Servicio..." style="width: 100%; height: 44px; border-radius: 8px; border: 1.5px solid #cbd5e1; padding-left: 2.5rem; padding-right: 1rem; font-size: 0.9rem; outline: none;">
                         </div>
                         <button type="submit" style="background-color: #008dd2; color: #ffffff; border: none; border-radius: 8px; padding: 0 1.5rem; height: 44px; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
                             <i class="fa fa-filter"></i> Filtrar
@@ -200,11 +214,11 @@
                                     <th style="padding: 0.75rem 0.5rem;">ID</th>
                                     <th style="padding: 0.75rem 0.5rem;">Documento</th>
                                     <th style="padding: 0.75rem 0.5rem;">Colaborador</th>
-                                    <th style="padding: 0.75rem 0.5rem;">Cargo / Plaza</th>
-                                    <th style="padding: 0.75rem 0.5rem;">Régimen / Marcaje</th>
+                                    <th style="padding: 0.75rem 0.5rem;">Cargo y Nivel / Rol</th>
+                                    <th style="padding: 0.75rem 0.5rem;">Servicio y Régimen</th>
                                     <th style="padding: 0.75rem 0.5rem;">Colegiatura y Vigencia CEP</th>
                                     <th style="padding: 0.75rem 0.5rem;">Estado</th>
-                                    <th style="padding: 0.75rem 0.5rem; text-align: center;">Ficha y PDFs</th>
+                                    <th style="padding: 0.75rem 0.5rem; text-align: center;">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -230,7 +244,7 @@
                                                 <div>
                                                     <div style="font-weight: 800; color: #1e293b; text-transform: uppercase;">${per.apellidos}, ${per.nombres}</div>
                                                     <small style="color: #64748b; font-size: 0.76rem;">${per.gradoAcademico} • ${per.carrera}</small>
-                                                    <c:if test="${not empty per.universidadInstituto && per.universidadInstituto != 'NO ESPECIFICADO'}">
+                                                    <c:if test="${not empty per.universidadInstituto && per.universidadInstituto != 'NO ESPECIFICADO' && per.universidadInstituto != 'NO APLICA'}">
                                                         <div style="font-size: 0.71rem; color: #0284c7; font-weight: 600;">${per.universidadInstituto}</div>
                                                     </c:if>
                                                 </div>
@@ -238,25 +252,40 @@
                                         </td>
                                         <td style="padding: 0.85rem 0.5rem;">
                                             <span class="badge-cargo">${per.cargo}</span>
-                                            <div style="font-size: 0.7rem; color: #64748b; font-weight: 700; margin-top: 3px;">Grupo: ${per.grupoOcupacional}</div>
-                                        </td>
-                                        <td style="padding: 0.85rem 0.5rem;">
-                                            <div style="font-size: 0.82rem; font-weight: 600; color: #334155;">${per.regimen}</div>
-                                            <div style="font-size: 0.78rem; margin-top: 2px;">
+                                            <div style="margin-top: 4px;">
                                                 <c:choose>
-                                                    <c:when test="${per.codigoMarcaje == '0000' || per.codigoMarcaje == 'NINGUNO' || empty per.codigoMarcaje}">
-                                                        <span style="color: #94a3b8; font-family: monospace; font-weight: 700;">0000 (Tercero)</span>
+                                                    <c:when test="${per.rolSistema == 'DIRECTORA'}">
+                                                        <span style="background:#fef3c7; color:#b45309; border:1px solid #fcd34d; padding:0.15rem 0.5rem; border-radius:6px; font-size:0.72rem; font-weight:800;"><i class="fa fa-crown"></i> Nivel: DIRECTORA</span>
+                                                    </c:when>
+                                                    <c:when test="${per.rolSistema == 'SUPERVISORA II'}">
+                                                        <span style="background:#f3e8ff; color:#6b21a8; border:1px solid #d8b4fe; padding:0.15rem 0.5rem; border-radius:6px; font-size:0.72rem; font-weight:800;"><i class="fa fa-user-shield"></i> Nivel: SUPERVISORA II</span>
+                                                    </c:when>
+                                                    <c:when test="${per.rolSistema == 'SUPERVISORA I'}">
+                                                        <span style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; padding:0.15rem 0.5rem; border-radius:6px; font-size:0.72rem; font-weight:800;"><i class="fa fa-user-check"></i> Nivel: SUPERVISORA I</span>
+                                                    </c:when>
+                                                    <c:when test="${per.rolSistema == 'ADMINISTRATIVO'}">
+                                                        <span style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:0.15rem 0.5rem; border-radius:6px; font-size:0.72rem; font-weight:800;"><i class="fa fa-shield-alt"></i> Nivel: ADMINISTRATIVO</span>
                                                     </c:when>
                                                     <c:otherwise>
-                                                        <span class="badge-marcaje"><i class="fa fa-fingerprint"></i> ${per.codigoMarcaje}</span>
+                                                        <span style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:0.15rem 0.5rem; border-radius:6px; font-size:0.72rem; font-weight:700;">Nivel: ${per.rolSistema}</span>
                                                     </c:otherwise>
                                                 </c:choose>
                                             </div>
                                         </td>
                                         <td style="padding: 0.85rem 0.5rem;">
+                                            <div style="font-size: 0.8rem; font-weight: 800; color: #004884; margin-bottom: 2px;">
+                                                <i class="fa fa-hospital" style="color: #0284c7;"></i> ${per.nombreServicio}
+                                            </div>
+                                            <div style="font-size: 0.78rem; font-weight: 600; color: #334155;">${per.regimen}
+                                                <c:if test="${not empty per.codigoMarcaje && per.codigoMarcaje != '0000' && per.codigoMarcaje != 'NINGUNO'}">
+                                                    • <span class="badge-marcaje"><i class="fa fa-fingerprint"></i> ${per.codigoMarcaje}</span>
+                                                </c:if>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0.85rem 0.5rem;">
                                             <c:choose>
                                                 <c:when test="${per.colegiaturaCep == '0000' || empty per.colegiaturaCep}">
-                                                    <span style="color: #94a3b8; font-size: 0.8rem; font-family: monospace; font-weight: 700;">0000 (${per.grupoOcupacional})</span>
+                                                    <span style="color: #94a3b8; font-size: 0.8rem; font-family: monospace; font-weight: 700;">NO APLICA</span>
                                                 </c:when>
                                                 <c:otherwise>
                                                     <div style="display: flex; flex-direction: column; gap: 0.25rem;">
@@ -275,70 +304,93 @@
                                             </span>
                                         </td>
                                         <td style="padding: 0.85rem 0.5rem; text-align: center;">
-                                            <button type="button" 
-                                                    class="btn-ver-directorio"
-                                                    data-id="${per.idPersonal}"
-                                                    data-nombre="${per.apellidos}, ${per.nombres}"
-                                                    data-tipodoc="${per.tipoDocumento}"
-                                                    data-dni="${per.dni}"
-                                                    data-sexo="${per.sexo}"
-                                                    data-fechanac="${per.fechaNacimiento}"
-                                                    data-celular="${per.celularPersonal}"
-                                                    data-emergencia="${per.celularEmergencia}"
-                                                    data-celinst="${per.celularInstitucional}"
-                                                    data-correo="${per.correo}"
-                                                    data-direccion="${per.direccion}"
-                                                    data-distrito="${per.distrito}"
-                                                    data-regimen="${per.regimen}"
-                                                    data-marcaje="${per.codigoMarcaje}"
-                                                    data-cargo="${per.cargo}"
-                                                    data-grupo="${per.grupoOcupacional}"
-                                                    data-fechainicio="${per.fechaInicioLaboral}"
-                                                    data-carrera="${per.carrera}"
-                                                    data-grado="${per.gradoAcademico}"
-                                                    data-univ="${per.universidadInstituto}"
-                                                    data-idiomas="${per.idiomas}"
-                                                    data-cep="${per.colegiaturaCep}"
-                                                    data-esthab="${per.estadoHabilitacion}"
-                                                    data-vigencia="${per.vigenciaHabilitacion}"
-                                                    data-tieneesp="${per.tieneEspecialidad}"
-                                                    data-esp1="${per.especialidad1}"
-                                                    data-estadoesp1="${per.estadoEspecialidad1}"
-                                                    data-cicloesp1="${per.cicloEspecialidad1}"
-                                                    data-tramesp1="${per.tramiteCepEsp1}"
-                                                    data-rne1="${per.rneEspecialidad1}"
-                                                    data-tieneesp2="${per.tieneEspecialidad2}"
-                                                    data-esp2="${per.especialidad2}"
-                                                    data-estadoesp2="${per.estadoEspecialidad2}"
-                                                    data-cicloesp2="${per.cicloEspecialidad2}"
-                                                    data-tramesp2="${per.tramiteCepEsp2}"
-                                                    data-rne2="${per.rneEspecialidad2}"
-                                                    data-tienemaestria="${per.tieneMaestria}"
-                                                    data-mencionmaestria="${per.mencionMaestria}"
-                                                    data-estadomaestria="${per.estadoMaestria}"
-                                                    data-tienedoctorado="${per.tieneDoctorado}"
-                                                    data-menciondoctorado="${per.mencionDoctorado}"
-                                                    data-estadodoctorado="${per.estadoDoctorado}"
-                                                    data-servicio="${per.nombreServicio}"
-                                                    data-laboroant="${per.laboroAnteriormente}"
-                                                    data-servant="${per.servicioAnterior}"
-                                                    data-estadocivil="${per.estadoCivil}"
-                                                    data-hijos="${per.numeroHijos}"
-                                                    data-chaqueta="${per.tallaChaqueta}"
-                                                    data-pantalon="${per.tallaPantalon}"
-                                                    data-riesgo="${per.esPersonalRiesgo}"
-                                                    data-comorbilidad="${per.diagnosticoComorbilidad}"
-                                                    data-locker="${per.tieneLocker}"
-                                                    data-numlocker="${per.numeroLocker}"
-                                                    data-condlocker="${per.condicionLocker}"
-                                                    data-ubilocker="${per.ubicacionLocker}"
-                                                    data-archsunedu="${per.archivoSunedu}"
-                                                    data-archhab="${per.archivoHabilitacion}"
-                                                    data-fotoperfil="${per.fotoPerfil}"
-                                                    style="background-color: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; border-radius: 8px; padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.2s;"
-                                                    onclick="abrirModalFicha(this)">
-                                                <i class="fa fa-id-badge"></i> Ficha Completa
-                                            </button>
+                                            <div style="display: flex; gap: 0.35rem; justify-content: center; flex-wrap: wrap;">
+                                                <button type="button" 
+                                                        class="btn-ver-directorio"
+                                                        data-id="${per.idPersonal}"
+                                                        data-nombre="${per.apellidos}, ${per.nombres}"
+                                                        data-tipodoc="${per.tipoDocumento}"
+                                                        data-dni="${per.dni}"
+                                                        data-sexo="${per.sexo}"
+                                                        data-fechanac="${per.fechaNacimiento}"
+                                                        data-celular="${per.celularPersonal}"
+                                                        data-emergencia="${per.celularEmergencia}"
+                                                        data-celinst="${per.celularInstitucional}"
+                                                        data-correo="${per.correo}"
+                                                        data-direccion="${per.direccion}"
+                                                        data-distrito="${per.distrito}"
+                                                        data-regimen="${per.regimen}"
+                                                        data-marcaje="${per.codigoMarcaje}"
+                                                        data-cargo="${per.cargo}"
+                                                        data-grupo="${per.grupoOcupacional}"
+                                                        data-rol="${per.rolSistema}"
+                                                        data-idservicio="${per.idServicio}"
+                                                        data-fechainicio="${per.fechaInicioLaboral}"
+                                                        data-carrera="${per.carrera}"
+                                                        data-grado="${per.gradoAcademico}"
+                                                        data-univ="${per.universidadInstituto}"
+                                                        data-idiomas="${per.idiomas}"
+                                                        data-cep="${per.colegiaturaCep}"
+                                                        data-esthab="${per.estadoHabilitacion}"
+                                                        data-vigencia="${per.vigenciaHabilitacion}"
+                                                        data-tieneesp="${per.tieneEspecialidad}"
+                                                        data-esp1="${per.especialidad1}"
+                                                        data-estadoesp1="${per.estadoEspecialidad1}"
+                                                        data-cicloesp1="${per.cicloEspecialidad1}"
+                                                        data-tramesp1="${per.tramiteCepEsp1}"
+                                                        data-rne1="${per.rneEspecialidad1}"
+                                                        data-tieneesp2="${per.tieneEspecialidad2}"
+                                                        data-esp2="${per.especialidad2}"
+                                                        data-estadoesp2="${per.estadoEspecialidad2}"
+                                                        data-cicloesp2="${per.cicloEspecialidad2}"
+                                                        data-tramesp2="${per.tramiteCepEsp2}"
+                                                        data-rne2="${per.rneEspecialidad2}"
+                                                        data-tienemaestria="${per.tieneMaestria}"
+                                                        data-mencionmaestria="${per.mencionMaestria}"
+                                                        data-estadomaestria="${per.estadoMaestria}"
+                                                        data-tienedoctorado="${per.tieneDoctorado}"
+                                                        data-menciondoctorado="${per.mencionDoctorado}"
+                                                        data-estadodoctorado="${per.estadoDoctorado}"
+                                                        data-servicio="${per.nombreServicio}"
+                                                        data-laboroant="${per.laboroAnteriormente}"
+                                                        data-servant="${per.servicioAnterior}"
+                                                        data-estadocivil="${per.estadoCivil}"
+                                                        data-hijos="${per.numeroHijos}"
+                                                        data-chaqueta="${per.tallaChaqueta}"
+                                                        data-pantalon="${per.tallaPantalon}"
+                                                        data-riesgo="${per.esPersonalRiesgo}"
+                                                        data-comorbilidad="${per.diagnosticoComorbilidad}"
+                                                        data-locker="${per.tieneLocker}"
+                                                        data-numlocker="${per.numeroLocker}"
+                                                        data-condlocker="${per.condicionLocker}"
+                                                        data-ubilocker="${per.ubicacionLocker}"
+                                                        data-archsunedu="${per.archivoSunedu}"
+                                                        data-archhab="${per.archivoHabilitacion}"
+                                                        data-fotoperfil="${per.fotoPerfil}"
+                                                        style="background-color: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; border-radius: 8px; padding: 0.4rem 0.7rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;"
+                                                        onclick="abrirModalFicha(this)">
+                                                    <i class="fa fa-id-badge"></i> Ficha
+                                                </button>
+
+                                                <a href="Controlador?accion=fichacontrol&idPersonal=${per.idPersonal}"
+                                                   style="background-color: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 8px; padding: 0.4rem 0.7rem; font-size: 0.78rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem;">
+                                                    <i class="fa fa-calendar-check"></i> Control
+                                                </a>
+
+                                                <c:if test="${sessionScope.rol == 'ADMINISTRATIVO' || sessionScope.rol == 'DIRECTORA'}">
+                                                    <button type="button"
+                                                            data-id="${per.idPersonal}"
+                                                            data-nombre="${per.apellidos}, ${per.nombres}"
+                                                            data-cargo="${per.cargo}"
+                                                            data-grupo="${per.grupoOcupacional}"
+                                                            data-rol="${per.rolSistema}"
+                                                            data-idservicio="${per.idServicio}"
+                                                            style="background-color: #004884; color: #ffffff; border: none; border-radius: 8px; padding: 0.4rem 0.7rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;"
+                                                            onclick="abrirModalNivelRol(this)">
+                                                        <i class="fa fa-user-gear"></i> Nivel / Rol
+                                                    </button>
+                                                </c:if>
+                                            </div>
                                         </td>
                                     </tr>
                                 </c:forEach>
@@ -562,6 +614,73 @@
                     Cerrar
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE GESTIÓN DE NIVEL JERÁRQUICO (ROL) Y SERVICIO -->
+    <div class="ficha-modal-overlay" id="modalNivelRolDirectorio" style="z-index: 10040;">
+        <div class="ficha-modal-card" style="max-width: 540px; width: 95%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem;">
+                <div>
+                    <h4 style="margin: 0; color: #004884; font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fa fa-user-gear" style="color: #0284c7;"></i> Asignación de Nivel Jerárquico y Servicio
+                    </h4>
+                    <small style="color: #64748b; font-weight: 600;">Escalafón y permisos del sistema SIGPE-INEN</small>
+                </div>
+                <button type="button" onclick="cerrarModalNivelRol()" style="background: transparent; border: none; font-size: 1.35rem; color: #94a3b8; cursor: pointer;">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+
+            <form action="Controlador" method="POST">
+                <input type="hidden" name="accion" value="actualizarnivelrol">
+                <input type="hidden" name="idPersonalRol" id="inputIdPersonalRol" value="">
+
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.1rem;">
+                    <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Colaborador Seleccionado</div>
+                    <div id="lblNombrePersonalRol" style="font-size: 1.05rem; font-weight: 800; color: #004884; margin-top: 0.2rem;">-</div>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; font-size: 0.82rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem;">Cargo Base en el Departamento</label>
+                    <select name="cboCargoBase" id="cboCargoBaseRol" style="width: 100%; height: 42px; border-radius: 8px; border: 1.5px solid #cbd5e1; padding: 0 0.75rem; font-size: 0.88rem; font-weight: 700; color: #0f172a;">
+                        <option value="ENFERMERA/O">ENFERMERA/O</option>
+                        <option value="ENFERMERA/O ESPECIALISTA">ENFERMERA/O ESPECIALISTA</option>
+                        <option value="TECNICA/O EN ENFERMERIA">TECNICA/O EN ENFERMERIA</option>
+                        <option value="ASISTENTE ADMINISTRATIVA/O">ASISTENTE ADMINISTRATIVA/O</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; font-size: 0.82rem; font-weight: 800; color: #004884; margin-bottom: 0.35rem;">Nivel Jerárquico / Rol en el Sistema</label>
+                    <select name="cboNivelRol" id="cboNivelRolSelect" style="width: 100%; height: 42px; border-radius: 8px; border: 2px solid #0284c7; padding: 0 0.75rem; font-size: 0.88rem; font-weight: 800; color: #004884; background: #f0f9ff;">
+                        <option value="TECNICO">TECNICO — Acceso a Mi Cuenta y Mi Ficha de Control</option>
+                        <option value="LICENCIADO">LICENCIADO — Acceso a Mi Cuenta y Mi Ficha de Control</option>
+                        <option value="SUPERVISORA I">SUPERVISORA I — Supervisión de Servicio y Rol de Turnos</option>
+                        <option value="SUPERVISORA II">SUPERVISORA II — Supervisión General de Áreas y Turnos</option>
+                        <option value="DIRECTORA">DIRECTORA — Dirección del Departamento de Enfermería</option>
+                        <option value="ADMINISTRATIVO">ADMINISTRATIVO — Acceso Total al Sistema</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 1.25rem;">
+                    <label style="display: block; font-size: 0.82rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem;">Servicio Hospitalario Asignado</label>
+                    <select name="cboServicioAsignado" id="cboServicioAsignadoRol" style="width: 100%; height: 42px; border-radius: 8px; border: 1.5px solid #cbd5e1; padding: 0 0.75rem; font-size: 0.88rem; font-weight: 700; color: #0f172a;">
+                        <c:forEach items="${servicios}" var="srv">
+                            <option value="${srv.idServicio}">${srv.nombre}</option>
+                        </c:forEach>
+                    </select>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.65rem; border-top: 1px solid #e2e8f0; padding-top: 1rem;">
+                    <button type="button" onclick="cerrarModalNivelRol()" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 0.6rem 1.15rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                        Cancelar
+                    </button>
+                    <button type="submit" style="background: #004884; color: #ffffff; border: none; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
+                        <i class="fa fa-save"></i> Guardar Nivel y Servicio
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -808,6 +927,30 @@
             }
 
             document.getElementById('modalVisorPdfDir').style.display = 'flex';
+        }
+
+        function abrirModalNivelRol(btn) {
+            const d = btn.dataset;
+            document.getElementById('inputIdPersonalRol').value = d.id;
+            document.getElementById('lblNombrePersonalRol').innerText = d.nombre;
+
+            const cboCargo = document.getElementById('cboCargoBaseRol');
+            if (cboCargo && d.cargo) {
+                cboCargo.value = d.cargo;
+            }
+            const cboRol = document.getElementById('cboNivelRolSelect');
+            if (cboRol && d.rol) {
+                cboRol.value = d.rol;
+            }
+            const cboSrv = document.getElementById('cboServicioAsignadoRol');
+            if (cboSrv && d.idservicio) {
+                cboSrv.value = d.idservicio;
+            }
+            document.getElementById('modalNivelRolDirectorio').style.display = 'flex';
+        }
+
+        function cerrarModalNivelRol() {
+            document.getElementById('modalNivelRolDirectorio').style.display = 'none';
         }
     </script>
 </body>

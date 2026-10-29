@@ -47,6 +47,7 @@ public class Controlador extends HttpServlet {
     String listarPage = "vistas/listar.jsp";
     String addPage = "vistas/add.jsp";
     String miFichaPage = "vistas/mificha.jsp";
+    String fichaControlPage = "vistas/ficha_control.jsp";
     String validarPage = "vistas/validar.jsp";
     String turnosPage = "vistas/turnos.jsp";
     String seleccionServicioPage = "vistas/seleccion_servicio.jsp";
@@ -139,8 +140,11 @@ public class Controlador extends HttpServlet {
                     session = request.getSession(true);
                     session.setAttribute("usuario", u.getNombreUsuario());
                     session.setAttribute("rol", u.getRol());
+                    session.setAttribute("rolOriginal", u.getRol());
                     session.setAttribute("nombreCompleto", u.getNombreCompleto());
                     session.setAttribute("idPersonal", u.getIdPersonal());
+                    session.setAttribute("idPersonalOriginal", u.getIdPersonal());
+                    session.setAttribute("nombreOriginal", u.getNombreCompleto());
                     session.setAttribute("estadoCuenta", u.getEstadoCuenta());
 
                     // Redirección profesional a la Página de Inicio (Dashboard Principal)
@@ -148,6 +152,56 @@ public class Controlador extends HttpServlet {
                     destino = inicioPage;
                 }
                 break;
+
+            case "cambiarvistarol":
+                if (session == null || session.getAttribute("usuario") == null) {
+                    response.sendRedirect("login.jsp");
+                    return;
+                }
+                String rolOrig = (String) session.getAttribute("rolOriginal");
+                if ("ADMINISTRATIVO".equalsIgnoreCase(rolOrig)) {
+                    String nuevoRolVista = CatalogoInenUtil.sanitizarMayusculas(request.getParameter("rolVista"), "ADMINISTRATIVO");
+                    session.setAttribute("rol", nuevoRolVista);
+                    // Ajustar colaborador de demostración según el rol seleccionado para visualizar su ficha de control real
+                    if ("TECNICO".equalsIgnoreCase(nuevoRolVista)) {
+                        Personal pDemoTec = personalDao.list(26); // BUSTILLOS PUMA FLOR DE MARIA (Técnica en Enfermería)
+                        if (pDemoTec != null) {
+                            session.setAttribute("idPersonal", pDemoTec.getIdPersonal());
+                            session.setAttribute("nombreCompleto", pDemoTec.getNombres() + " " + pDemoTec.getApellidos());
+                        }
+                    } else if ("LICENCIADO".equalsIgnoreCase(nuevoRolVista)) {
+                        Personal pDemoLic = personalDao.list(13); // ALVARADO MENDOZA CARMEN ROSA (Enfermera)
+                        if (pDemoLic != null) {
+                            session.setAttribute("idPersonal", pDemoLic.getIdPersonal());
+                            session.setAttribute("nombreCompleto", pDemoLic.getNombres() + " " + pDemoLic.getApellidos());
+                        }
+                    } else if ("SUPERVISORA I".equalsIgnoreCase(nuevoRolVista)) {
+                        Personal pDemoSup1 = personalDao.list(45); // MAGALLANES ARIAS CATHERINE YOHANNA (Supervisora I)
+                        if (pDemoSup1 != null) {
+                            session.setAttribute("idPersonal", pDemoSup1.getIdPersonal());
+                            session.setAttribute("nombreCompleto", pDemoSup1.getNombres() + " " + pDemoSup1.getApellidos());
+                        }
+                    } else if ("SUPERVISORA II".equalsIgnoreCase(nuevoRolVista)) {
+                        Personal pDemoSup2 = personalDao.list(3); // LEGUA GARCIA JACKELINE DJANA (Supervisora II)
+                        if (pDemoSup2 != null) {
+                            session.setAttribute("idPersonal", pDemoSup2.getIdPersonal());
+                            session.setAttribute("nombreCompleto", pDemoSup2.getNombres() + " " + pDemoSup2.getApellidos());
+                        }
+                    } else if ("DIRECTORA".equalsIgnoreCase(nuevoRolVista)) {
+                        Personal pDemoDir = personalDao.list(4); // CALVO DE LA VEGA SILVIA LILIANA (Directora)
+                        if (pDemoDir != null) {
+                            session.setAttribute("idPersonal", pDemoDir.getIdPersonal());
+                            session.setAttribute("nombreCompleto", pDemoDir.getNombres() + " " + pDemoDir.getApellidos());
+                        }
+                    } else {
+                        Integer idOrig = (Integer) session.getAttribute("idPersonalOriginal");
+                        String nomOrig = (String) session.getAttribute("nombreOriginal");
+                        if (idOrig != null) session.setAttribute("idPersonal", idOrig);
+                        if (nomOrig != null) session.setAttribute("nombreCompleto", nomOrig);
+                    }
+                }
+                response.sendRedirect("Controlador?accion=inicio");
+                return;
 
             case "inicio":
             case "home":
@@ -167,20 +221,129 @@ public class Controlador extends HttpServlet {
                 response.sendRedirect("login.jsp");
                 return;
 
+            case "fichacontrol":
+            case "mifichacontrol":
+                if (session == null || session.getAttribute("idPersonal") == null) {
+                    response.sendRedirect("login.jsp");
+                    return;
+                }
+                int idSesionControl = (Integer) session.getAttribute("idPersonal");
+                String rolActualControl = (String) session.getAttribute("rol");
+                boolean puedeSupervisar = "ADMINISTRATIVO".equalsIgnoreCase(rolActualControl)
+                        || "DIRECTORA".equalsIgnoreCase(rolActualControl)
+                        || "SUPERVISORA II".equalsIgnoreCase(rolActualControl)
+                        || "SUPERVISORA I".equalsIgnoreCase(rolActualControl);
+
+                int idPersonalConsulta = idSesionControl;
+                if (puedeSupervisar && StringUtils.isNotBlank(request.getParameter("idPersonal"))) {
+                    idPersonalConsulta = enteroParam(request, "idPersonal", idSesionControl);
+                }
+
+                Personal perControl = personalDao.list(idPersonalConsulta);
+                if (perControl == null) {
+                    perControl = personalDao.list(idSesionControl);
+                }
+                int anioCtrl = enteroParam(request, "anio", ANIO_DEFECTO);
+                int mesCtrl = enteroParam(request, "mes", MES_DEFECTO);
+                if (mesCtrl < 1 || mesCtrl > 12) mesCtrl = MES_DEFECTO;
+                if (anioCtrl < 2000 || anioCtrl > 2100) anioCtrl = ANIO_DEFECTO;
+
+                List<java.util.Map<String, Object>> turnosPer = turnoDao.obtenerTurnosFichaControlPersonal(
+                        perControl != null ? perControl.getIdPersonal() : idSesionControl, anioCtrl, mesCtrl);
+
+                double sumaHoras = 0;
+                int contDiurnos = 0;
+                int contNocturnos = 0;
+                java.util.Map<Integer, java.util.Map<String, Object>> mapaDias = new java.util.HashMap<>();
+                for (java.util.Map<String, Object> itemT : turnosPer) {
+                    double h = (itemT.get("horas") instanceof Number) ? ((Number) itemT.get("horas")).doubleValue() : 0.0;
+                    sumaHoras += h;
+                    String tg = String.valueOf(itemT.get("tipoGuardia"));
+                    if ("DIURNA".equalsIgnoreCase(tg)) contDiurnos++;
+                    else if ("NOCTURNA".equalsIgnoreCase(tg)) contNocturnos++;
+                    Integer dMes = (Integer) itemT.get("diaMes");
+                    if (dMes != null) {
+                        mapaDias.put(dMes, itemT);
+                    }
+                }
+
+                int diasMesCtrl = java.time.YearMonth.of(anioCtrl, mesCtrl).lengthOfMonth();
+                String supServicio = (perControl != null)
+                        ? turnoDao.obtenerSupervisoraDeServicio(perControl.getIdServicio())
+                        : "POR ASIGNAR";
+
+                request.setAttribute("personalControl", perControl);
+                request.setAttribute("supervisoraServicio", supServicio);
+                request.setAttribute("turnosProgramados", turnosPer);
+                request.setAttribute("mapaTurnosPorDia", mapaDias);
+                request.setAttribute("totalHorasMes", sumaHoras);
+                request.setAttribute("totalTurnosMes", turnosPer.size());
+                request.setAttribute("totalDiurnosMes", contDiurnos);
+                request.setAttribute("totalNocturnosMes", contNocturnos);
+                request.setAttribute("anioActual", anioCtrl);
+                request.setAttribute("mesActual", mesCtrl);
+                request.setAttribute("nombreMesActual", MESES[mesCtrl]);
+                request.setAttribute("diasEnMes", diasMesCtrl);
+                request.setAttribute("puedeSupervisarFichas", puedeSupervisar);
+                if (puedeSupervisar) {
+                    request.setAttribute("listaPersonalSelector", personalDao.listarAprobados(null));
+                }
+                destino = fichaControlPage;
+                break;
+
             case "directorio":
             case "listar":
                 if (session == null || session.getAttribute("usuario") == null) {
                     response.sendRedirect("login.jsp");
                     return;
                 }
+                if (!esSupervisorOMas(session)) {
+                    response.sendRedirect("Controlador?accion=fichacontrol");
+                    return;
+                }
                 String filtro = request.getParameter("filtro");
                 List<Personal> lista = personalDao.listarAprobados(filtro);
                 Multimap<String, Personal> mapaGrupos = CatalogoInenUtil.agruparPorGrupoOcupacional(lista);
                 request.setAttribute("listaPersonal", lista);
+                request.setAttribute("servicios", turnoDao.listarServicios());
                 request.setAttribute("totalGrupoLicenciado", mapaGrupos.get("LICENCIADO").size());
                 request.setAttribute("totalGrupoTecnico", mapaGrupos.get("TECNICO").size());
                 request.setAttribute("totalGrupoAdministrativo", mapaGrupos.get("ADMINISTRATIVO").size());
                 request.setAttribute("filtroActual", filtro != null ? filtro : "");
+                destino = listarPage;
+                break;
+
+            case "actualizarnivelrol":
+                if (session == null || !esAdminODirectora(session)) {
+                    response.sendRedirect("Controlador?accion=directorio");
+                    return;
+                }
+                try {
+                    int idPerRol = Integer.parseInt(request.getParameter("idPersonalRol"));
+                    String nuevoNivelRol = request.getParameter("cboNivelRol");
+                    int idSrvAsig = enteroParam(request, "cboServicioAsignado", 1);
+                    String nuevoCargoBase = request.getParameter("cboCargoBase");
+                    String actorRol = (String) session.getAttribute("usuario");
+
+                    boolean okRol = personalDao.actualizarRolYServicioPersonal(idPerRol, nuevoNivelRol, idSrvAsig, nuevoCargoBase, actorRol);
+                    if (okRol) {
+                        Personal pUpd = personalDao.list(idPerRol);
+                        request.setAttribute("mensajeExito", "Nivel jerárquico actualizado a " + nuevoNivelRol
+                                + " y servicio asignado correctamente para " + (pUpd != null ? pUpd.getApellidos() + ", " + pUpd.getNombres() : ("#" + idPerRol)) + ".");
+                    } else {
+                        request.setAttribute("error", "No se pudo actualizar el nivel jerárquico del colaborador.");
+                    }
+                } catch (Exception exRol) {
+                    request.setAttribute("error", "Error al actualizar el nivel: " + exRol.getMessage());
+                }
+                List<Personal> listaRecarga = personalDao.listarAprobados(null);
+                Multimap<String, Personal> mapaGruposRecarga = CatalogoInenUtil.agruparPorGrupoOcupacional(listaRecarga);
+                request.setAttribute("listaPersonal", listaRecarga);
+                request.setAttribute("servicios", turnoDao.listarServicios());
+                request.setAttribute("totalGrupoLicenciado", mapaGruposRecarga.get("LICENCIADO").size());
+                request.setAttribute("totalGrupoTecnico", mapaGruposRecarga.get("TECNICO").size());
+                request.setAttribute("totalGrupoAdministrativo", mapaGruposRecarga.get("ADMINISTRATIVO").size());
+                request.setAttribute("filtroActual", "");
                 destino = listarPage;
                 break;
 
@@ -395,26 +558,30 @@ public class Controlador extends HttpServlet {
                     response.sendRedirect("login.jsp");
                     return;
                 }
-                String rolUsuario = (String) session.getAttribute("rol");
-                if (!"ADMINISTRATIVO".equalsIgnoreCase(rolUsuario)) {
-                    // Acceso restringido solo para administradores
-                    response.sendRedirect("Controlador?accion=directorio");
+                if (!esAdminODirectora(session)) {
+                    response.sendRedirect("Controlador?accion=fichacontrol");
                     return;
                 }
                 List<Personal> pendientes = personalDao.listarPendientes();
                 request.setAttribute("listaPendientes", pendientes);
+                request.setAttribute("servicios", turnoDao.listarServicios());
                 destino = validarPage;
                 break;
 
             case "cambiarestado":
-                if (session == null || !"ADMINISTRATIVO".equalsIgnoreCase((String) session.getAttribute("rol"))) {
+                if (session == null || !esAdminODirectora(session)) {
                     response.sendRedirect("login.jsp");
                     return;
                 }
                 try {
                     int idPersonal = Integer.parseInt(request.getParameter("id"));
                     String nuevoEstado = request.getParameter("estado");
-                    boolean ok = personalDao.actualizarEstadoValidacion(idPersonal, nuevoEstado);
+                    Integer idServicioParam = null;
+                    if (StringUtils.isNotBlank(request.getParameter("idServicio"))) {
+                        idServicioParam = enteroParam(request, "idServicio", 1);
+                    }
+                    String rolParam = request.getParameter("rol");
+                    boolean ok = personalDao.actualizarEstadoValidacion(idPersonal, nuevoEstado, idServicioParam, rolParam);
                     
                     if (ok && "APROBADO".equalsIgnoreCase(nuevoEstado)) {
                         Personal pAprobado = personalDao.list(idPersonal);
@@ -427,7 +594,7 @@ public class Controlador extends HttpServlet {
                             }
                             request.setAttribute("usuarioProv", usuarioAsignado);
                             request.setAttribute("claveProv", pAprobado.getDni());
-                            request.setAttribute("mensajeExito", "¡Personal " + pAprobado.getNombres() + " " + pAprobado.getApellidos() + " APROBADO con éxito! Se han generado sus credenciales de acceso (Usuario: " + usuarioAsignado + ") para entrega.");
+                            request.setAttribute("mensajeExito", "¡Personal " + pAprobado.getNombres() + " " + pAprobado.getApellidos() + " APROBADO con éxito! Nivel asignado: " + pAprobado.getRolSistema() + ". Se han generado sus credenciales de acceso (Usuario: " + usuarioAsignado + ") para entrega.");
                         }
                     } else if (ok && "OBSERVADO".equalsIgnoreCase(nuevoEstado)) {
                         request.setAttribute("mensajeInfo", "La ficha #" + idPersonal + " ha sido marcada como OBSERVADA.");
@@ -440,6 +607,7 @@ public class Controlador extends HttpServlet {
                 }
                 List<Personal> pendientesActualizados = personalDao.listarPendientes();
                 request.setAttribute("listaPendientes", pendientesActualizados);
+                request.setAttribute("servicios", turnoDao.listarServicios());
                 destino = validarPage;
                 break;
 
@@ -481,7 +649,7 @@ public class Controlador extends HttpServlet {
     }
 
     // ====================================================================================
-    //  MÓDULO ROL DE TURNOS
+    //  MÓDULO ROL DE TURNOS Y PERMISOS JERÁRQUICOS
     // ====================================================================================
 
     private static final int ANIO_DEFECTO = 2026;
@@ -493,8 +661,23 @@ public class Controlador extends HttpServlet {
         return s != null && s.getAttribute("usuario") != null;
     }
 
+    private boolean esAdminODirectora(HttpSession s) {
+        if (s == null) return false;
+        String r = (String) s.getAttribute("rol");
+        return "ADMINISTRATIVO".equalsIgnoreCase(r) || "DIRECTORA".equalsIgnoreCase(r);
+    }
+
+    private boolean esSupervisorOMas(HttpSession s) {
+        if (s == null) return false;
+        String r = (String) s.getAttribute("rol");
+        return "ADMINISTRATIVO".equalsIgnoreCase(r)
+                || "DIRECTORA".equalsIgnoreCase(r)
+                || "SUPERVISORA II".equalsIgnoreCase(r)
+                || "SUPERVISORA I".equalsIgnoreCase(r);
+    }
+
     private boolean esAdministrativo(HttpSession s) {
-        return s != null && "ADMINISTRATIVO".equalsIgnoreCase((String) s.getAttribute("rol"));
+        return esSupervisorOMas(s);
     }
 
     private int enteroParam(HttpServletRequest request, String nombre, int defecto) {

@@ -31,11 +31,11 @@ public class PersonalDAO implements CRUD {
 
     private void verificarColumnasCompletas(Connection con) {
         String[] alters = {
-            "ALTER TABLE personal ADD COLUMN universidad_instituto VARCHAR(180) DEFAULT 'NO ESPECIFICADO'",
+            "ALTER TABLE personal ADD COLUMN universidad_instituto VARCHAR(180) DEFAULT 'NO APLICA'",
             "ALTER TABLE personal ADD COLUMN tramite_cep_esp1 VARCHAR(120) DEFAULT 'NO APLICA'",
             "ALTER TABLE personal ADD COLUMN ciclo_especialidad2 VARCHAR(20) DEFAULT NULL",
             "ALTER TABLE personal ADD COLUMN tramite_cep_esp2 VARCHAR(120) DEFAULT 'NO APLICA'",
-            "ALTER TABLE personal ADD COLUMN idiomas VARCHAR(255) DEFAULT 'ESPAÑOL (NATIVO)'",
+            "ALTER TABLE personal ADD COLUMN idiomas VARCHAR(255) DEFAULT 'NINGUNO'",
             "ALTER TABLE personal ADD COLUMN estado_civil VARCHAR(40) DEFAULT 'POR COMPLETAR'",
             "ALTER TABLE personal ADD COLUMN numero_hijos INT DEFAULT 0",
             "ALTER TABLE personal ADD COLUMN talla_chaqueta VARCHAR(15) DEFAULT 'POR COMPLETAR'",
@@ -45,7 +45,10 @@ public class PersonalDAO implements CRUD {
             "ALTER TABLE personal ADD COLUMN tiene_locker VARCHAR(5) DEFAULT 'NO'",
             "ALTER TABLE personal ADD COLUMN numero_locker VARCHAR(30) DEFAULT 'NINGUNO'",
             "ALTER TABLE personal ADD COLUMN condicion_locker VARCHAR(40) DEFAULT 'NO APLICA'",
-            "ALTER TABLE personal ADD COLUMN ubicacion_locker VARCHAR(150) DEFAULT 'NO APLICA'"
+            "ALTER TABLE personal ADD COLUMN ubicacion_locker VARCHAR(150) DEFAULT 'NO APLICA'",
+            "ALTER TABLE personal ADD COLUMN nivel_rol VARCHAR(50) DEFAULT 'LICENCIADO'",
+            "ALTER TABLE usuario MODIFY COLUMN rol VARCHAR(50) NOT NULL DEFAULT 'TECNICO'",
+            "ALTER TABLE usuario MODIFY COLUMN estado_cuenta VARCHAR(30) NOT NULL DEFAULT 'PENDIENTE'"
         };
         for (String sql : alters) {
             try (Statement st = con.createStatement()) {
@@ -90,8 +93,15 @@ public class PersonalDAO implements CRUD {
 
         p.setRegimen(getColString(rs, "regimen", "CAS REGULAR"));
         p.setIdServicio(rs.getInt("id_servicio"));
-        p.setNombreServicio(getColString(rs, "nombre_servicio", "Pool / Enfermería Central"));
+        p.setNombreServicio(getColString(rs, "nombre_servicio", "ENFERMERIA"));
         p.setEstadoValidacion(getColString(rs, "estado_registro", "PENDIENTE"));
+
+        String rolLeido = getColString(rs, "rol_usuario", getColString(rs, "nivel_rol", grupoDb));
+        if ("PERSONAL".equalsIgnoreCase(rolLeido) || rolLeido.isEmpty()) {
+            rolLeido = grupoDb;
+        }
+        p.setRolSistema(rolLeido.toUpperCase());
+        p.setNombreUsuario(getColString(rs, "nombre_usuario", ""));
 
         p.setTipoDocumento(getColString(rs, "tipo_documento", "DNI"));
         p.setSexo(getColString(rs, "sexo", "FEMENINO"));
@@ -205,8 +215,9 @@ public class PersonalDAO implements CRUD {
     public List<Personal> listarAprobados(String filtroBusqueda) {
         List<Personal> lista = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
-            "SELECT p.*, s.nombre_servicio FROM personal p " +
+            "SELECT p.*, s.nombre AS nombre_servicio, u.rol AS rol_usuario, u.nombre_usuario FROM personal p " +
             "LEFT JOIN servicio s ON p.id_servicio = s.id_servicio " +
+            "LEFT JOIN usuario u ON u.id_personal = p.id_personal " +
             "WHERE p.estado_registro = 'APROBADO' " +
             "AND p.regimen <> 'FALTANTE' "
         );
@@ -216,16 +227,18 @@ public class PersonalDAO implements CRUD {
             sql.append("AND (p.dni LIKE ? OR p.nombres LIKE ? OR p.apellidos LIKE ? ")
                .append("OR CONCAT(p.apellidos, ' ', p.nombres) LIKE ? ")
                .append("OR p.cargo LIKE ? OR p.grupo_ocupacional LIKE ? OR p.regimen LIKE ? ")
-               .append("OR p.colegiatura_cep LIKE ? OR p.especialidad1 LIKE ? OR p.idiomas LIKE ?) ");
+               .append("OR p.colegiatura_cep LIKE ? OR p.especialidad1 LIKE ? OR p.idiomas LIKE ? ")
+               .append("OR u.rol LIKE ? OR s.nombre LIKE ?) ");
         }
         sql.append("ORDER BY p.apellidos ASC, p.nombres ASC");
 
         try (Connection con = cn.getConnection()) {
             if (con == null) return lista;
+            verificarColumnasCompletas(con);
             try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
                 if (tieneFiltro) {
                     String patron = "%" + filtroBusqueda.trim() + "%";
-                    for (int i = 1; i <= 10; i++) {
+                    for (int i = 1; i <= 12; i++) {
                         ps.setString(i, patron);
                     }
                 }
@@ -243,12 +256,14 @@ public class PersonalDAO implements CRUD {
 
     public List<Personal> listarPendientes() {
         List<Personal> lista = new ArrayList<>();
-        String sql = "SELECT p.*, s.nombre_servicio FROM personal p " +
+        String sql = "SELECT p.*, s.nombre AS nombre_servicio, u.rol AS rol_usuario, u.nombre_usuario FROM personal p " +
                      "LEFT JOIN servicio s ON p.id_servicio = s.id_servicio " +
+                     "LEFT JOIN usuario u ON u.id_personal = p.id_personal " +
                      "WHERE p.estado_registro IN ('PENDIENTE', 'OBSERVADO') " +
                      "ORDER BY p.id_personal DESC";
         try (Connection con = cn.getConnection()) {
             if (con == null) return lista;
+            verificarColumnasCompletas(con);
             try (PreparedStatement ps = con.prepareStatement(sql);
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -263,11 +278,13 @@ public class PersonalDAO implements CRUD {
 
     @Override
     public Personal list(int id) {
-        String sql = "SELECT p.*, s.nombre_servicio FROM personal p " +
+        String sql = "SELECT p.*, s.nombre AS nombre_servicio, u.rol AS rol_usuario, u.nombre_usuario FROM personal p " +
                      "LEFT JOIN servicio s ON p.id_servicio = s.id_servicio " +
+                     "LEFT JOIN usuario u ON u.id_personal = p.id_personal " +
                      "WHERE p.id_personal = ?";
         try (Connection con = cn.getConnection()) {
             if (con == null) return null;
+            verificarColumnasCompletas(con);
             try (PreparedStatement ps = con.prepareStatement(sql)) {
                 ps.setInt(1, id);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -302,11 +319,18 @@ public class PersonalDAO implements CRUD {
                 "tiene_especialidad, especialidad1, estado_especialidad1, ciclo_especialidad1, rne_especialidad1, tramite_cep_esp1, " +
                 "tiene_especialidad2, especialidad2, estado_especialidad2, ciclo_especialidad2, rne_especialidad2, tramite_cep_esp2, " +
                 "tiene_maestria, mencion_maestria, estado_maestria, tiene_doctorado, mencion_doctorado, estado_doctorado, idiomas, " +
-                "foto_perfil, archivo_sunedu, archivo_habilitacion, archivo_dni" +
-                ") VALUES (?, ?, ?, ?, ?, ?, 'PENDIENTE', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                "foto_perfil, archivo_sunedu, archivo_habilitacion, archivo_dni, nivel_rol" +
+                ") VALUES (?, ?, ?, ?, ?, ?, 'PENDIENTE', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         String sqlUsuario = "INSERT INTO usuario (id_personal, nombre_usuario, password_hash, rol, estado_cuenta) " +
-                            "VALUES (?, ?, ?, 'PERSONAL', 'PENDIENTE')";
+                            "VALUES (?, ?, ?, ?, 'PENDIENTE')";
+
+        String rolInicial = "LICENCIADO";
+        if ("ADMINISTRATIVO".equalsIgnoreCase(p.getGrupoOcupacional())) {
+            rolInicial = "ADMINISTRATIVO";
+        } else if ("TECNICO".equalsIgnoreCase(p.getGrupoOcupacional())) {
+            rolInicial = "TECNICO";
+        }
 
         try {
             con = cn.getConnection();
@@ -364,6 +388,7 @@ public class PersonalDAO implements CRUD {
             psPersonal.setString(47, p.getArchivoSunedu());
             psPersonal.setString(48, p.getArchivoHabilitacion());
             psPersonal.setString(49, p.getArchivoDni());
+            psPersonal.setString(50, rolInicial);
 
             int filas = psPersonal.executeUpdate();
             if (filas == 0) {
@@ -383,6 +408,7 @@ public class PersonalDAO implements CRUD {
             psUsuario.setInt(1, idGenerado);
             psUsuario.setString(2, usuarioUnico);
             psUsuario.setString(3, sha256(passwordPlano));
+            psUsuario.setString(4, rolInicial);
             psUsuario.executeUpdate();
 
             con.commit();
@@ -556,32 +582,63 @@ public class PersonalDAO implements CRUD {
     }
 
     public boolean actualizarEstadoValidacion(int idPersonal, String nuevoEstado) {
+        return actualizarEstadoValidacion(idPersonal, nuevoEstado, null, null);
+    }
+
+    public boolean actualizarEstadoValidacion(int idPersonal, String nuevoEstado, Integer idServicioAsignado, String rolAsignado) {
         Connection con = null;
         PreparedStatement psPer = null;
         PreparedStatement psUsu = null;
 
-        String sqlPer = "UPDATE personal SET estado_registro = ? WHERE id_personal = ?";
-        String estadoCuentaUsu = "APROBADO".equalsIgnoreCase(nuevoEstado) ? "ACTIVA" : "INACTIVA";
-        String sqlUsu = "UPDATE usuario SET estado_cuenta = ? WHERE id_personal = ?";
+        String estadoCuentaUsu = "APROBADO".equalsIgnoreCase(nuevoEstado) ? "ACTIVA" : "PENDIENTE";
 
         try {
             con = cn.getConnection();
             if (con == null) return false;
+            verificarColumnasCompletas(con);
             con.setAutoCommit(false);
 
-            psPer = con.prepareStatement(sqlPer);
-            psPer.setString(1, nuevoEstado);
-            psPer.setInt(2, idPersonal);
+            String rolFinal = rolAsignado;
+            if (StringUtils.isBlank(rolFinal)) {
+                try (PreparedStatement psGet = con.prepareStatement("SELECT grupo_ocupacional, nivel_rol FROM personal WHERE id_personal = ?")) {
+                    psGet.setInt(1, idPersonal);
+                    try (ResultSet rsG = psGet.executeQuery()) {
+                        if (rsG.next()) {
+                            String niv = rsG.getString("nivel_rol");
+                            String grp = rsG.getString("grupo_ocupacional");
+                            rolFinal = StringUtils.defaultIfBlank(niv, StringUtils.defaultIfBlank(grp, "LICENCIADO"));
+                        }
+                    }
+                }
+            }
+            if (StringUtils.isBlank(rolFinal) || "PERSONAL".equalsIgnoreCase(rolFinal)) {
+                rolFinal = "LICENCIADO";
+            }
+            rolFinal = rolFinal.trim().toUpperCase();
+
+            if (idServicioAsignado != null && idServicioAsignado > 0) {
+                psPer = con.prepareStatement("UPDATE personal SET estado_registro = ?, id_servicio = ?, nivel_rol = ? WHERE id_personal = ?");
+                psPer.setString(1, nuevoEstado);
+                psPer.setInt(2, idServicioAsignado);
+                psPer.setString(3, rolFinal);
+                psPer.setInt(4, idPersonal);
+            } else {
+                psPer = con.prepareStatement("UPDATE personal SET estado_registro = ?, nivel_rol = ? WHERE id_personal = ?");
+                psPer.setString(1, nuevoEstado);
+                psPer.setString(2, rolFinal);
+                psPer.setInt(3, idPersonal);
+            }
             psPer.executeUpdate();
 
-            psUsu = con.prepareStatement(sqlUsu);
+            psUsu = con.prepareStatement("UPDATE usuario SET estado_cuenta = ?, rol = ? WHERE id_personal = ?");
             psUsu.setString(1, estadoCuentaUsu);
-            psUsu.setInt(2, idPersonal);
+            psUsu.setString(2, rolFinal);
+            psUsu.setInt(3, idPersonal);
             psUsu.executeUpdate();
 
             con.commit();
             registrarAuditoria("ADMIN", "VALIDACION_REGISTROS", "CAMBIO_ESTADO_" + nuevoEstado,
-                    "Expediente ID=" + idPersonal + " actualizado a " + nuevoEstado, "SECURITY");
+                    "Expediente ID=" + idPersonal + " actualizado a " + nuevoEstado + " | Rol=" + rolFinal, "SECURITY");
             return true;
         } catch (Exception e) {
             if (con != null) {
@@ -593,6 +650,62 @@ public class PersonalDAO implements CRUD {
             try { if (psUsu != null) psUsu.close(); } catch (SQLException ignored) {}
             try { if (psPer != null) psPer.close(); } catch (SQLException ignored) {}
             try { if (con != null) { con.setAutoCommit(true); con.close(); } } catch (SQLException ignored) {}
+        }
+    }
+
+    /**
+     * Permite al Personal Administrativo o Directora ascender/cambiar el nivel jerárquico (rol)
+     * de un colaborador (ej. LICENCIADO -> SUPERVISORA I -> SUPERVISORA II -> DIRECTORA),
+     * cambiar su servicio asignado y actualizar su cargo base.
+     */
+    public boolean actualizarRolYServicioPersonal(int idPersonal, String nuevoRol, int nuevoIdServicio, String nuevoCargo, String usuarioActor) {
+        String rolNormalizado = CatalogoInenUtil.sanitizarMayusculas(nuevoRol, "LICENCIADO");
+        try (Connection con = cn.getConnection()) {
+            if (con == null) return false;
+            verificarColumnasCompletas(con);
+            con.setAutoCommit(false);
+            try {
+                if (StringUtils.isNotBlank(nuevoCargo)) {
+                    String cargoNorm = CatalogoInenUtil.sanitizarMayusculas(nuevoCargo, "ENFERMERA/O");
+                    String grupoNorm = CatalogoInenUtil.determinarGrupoOcupacional(cargoNorm);
+                    try (PreparedStatement psP = con.prepareStatement(
+                            "UPDATE personal SET nivel_rol = ?, id_servicio = ?, cargo = ?, grupo_ocupacional = ? WHERE id_personal = ?")) {
+                        psP.setString(1, rolNormalizado);
+                        psP.setInt(2, nuevoIdServicio > 0 ? nuevoIdServicio : 1);
+                        psP.setString(3, cargoNorm);
+                        psP.setString(4, grupoNorm);
+                        psP.setInt(5, idPersonal);
+                        psP.executeUpdate();
+                    }
+                } else {
+                    try (PreparedStatement psP = con.prepareStatement(
+                            "UPDATE personal SET nivel_rol = ?, id_servicio = ? WHERE id_personal = ?")) {
+                        psP.setString(1, rolNormalizado);
+                        psP.setInt(2, nuevoIdServicio > 0 ? nuevoIdServicio : 1);
+                        psP.setInt(3, idPersonal);
+                        psP.executeUpdate();
+                    }
+                }
+
+                try (PreparedStatement psU = con.prepareStatement("UPDATE usuario SET rol = ? WHERE id_personal = ?")) {
+                    psU.setString(1, rolNormalizado);
+                    psU.setInt(2, idPersonal);
+                    psU.executeUpdate();
+                }
+
+                con.commit();
+                registrarAuditoria(usuarioActor, "ESCALAFON_ROLES", "ACTUALIZAR_NIVEL_ROL",
+                        "ID=" + idPersonal + " | Nuevo Nivel/Rol=" + rolNormalizado + " | Servicio=" + nuevoIdServicio, "SECURITY");
+                return true;
+            } catch (Exception ex) {
+                con.rollback();
+                throw ex;
+            } finally {
+                con.setAutoCommit(true);
+            }
+        } catch (Exception e) {
+            LOG.error("Error en actualizarRolYServicioPersonal ID {}: {}", idPersonal, e.getMessage());
+            return false;
         }
     }
 

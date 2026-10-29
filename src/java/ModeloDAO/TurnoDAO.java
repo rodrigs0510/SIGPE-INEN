@@ -26,7 +26,7 @@ public class TurnoDAO {
     public static final int SERVICIO_POOL = 1;
 
     private static final String SQL_GRUPO =
-        "CASE WHEN p.cargo LIKE '%SUPERVISOR%' THEN 0 "
+        "CASE WHEN (p.cargo LIKE '%SUPERVISOR%' OR p.nivel_rol = 'SUPERVISORA I') THEN 0 "
       + "     WHEN p.cargo LIKE '%TECNIC%' THEN 2 "
       + "     WHEN p.cargo LIKE '%ENFERMER%' THEN 1 ELSE 3 END";
 
@@ -102,7 +102,7 @@ public class TurnoDAO {
         String sql = "SELECT s.id_servicio, s.nombre, "
                    + "  COUNT(CASE WHEN p.regimen <> 'FALTANTE' THEN 1 END) AS total_personal, "
                    + "  COUNT(CASE WHEN p.regimen = 'FALTANTE' THEN 1 END) AS total_faltantes, "
-                   + "  COALESCE(MAX(CASE WHEN p.cargo = 'SUPERVISORA I' THEN CONCAT(p.nombres, ' ', p.apellidos) END), 'POR ASIGNAR') AS supervisora, "
+                   + "  COALESCE(MAX(CASE WHEN (p.cargo = 'SUPERVISORA I' OR p.nivel_rol = 'SUPERVISORA I') THEN CONCAT(p.nombres, ' ', p.apellidos) END), 'POR ASIGNAR') AS supervisora, "
                    + "  COALESCE(MAX(e.estado), 'BORRADOR') AS estado_rol "
                    + "FROM servicio s "
                    + "LEFT JOIN personal p ON p.id_servicio = s.id_servicio AND p.estado_registro = 'APROBADO' "
@@ -196,7 +196,8 @@ public class TurnoDAO {
                         f.setDni(rs.getString("dni"));
                         f.setApellidosNombres(rs.getString("apellidos") + " " + rs.getString("nombres"));
                         f.setRegimen(rs.getString("regimen"));
-                        f.setCargo(rs.getString("cargo"));
+                        int grpEnf = rs.getInt("grupo_enf");
+                        f.setCargo(grpEnf == 0 ? "SUPERVISORA I" : rs.getString("cargo"));
                         f.setFechaNacimiento(rs.getString("fecha_nacimiento"));
                         f.setFechaIngreso(rs.getString("fecha_inicio_laboral"));
                         f.calcularMetaHoras(mes);
@@ -613,5 +614,81 @@ public class TurnoDAO {
             System.err.println("Error en TurnoDAO.agregarFaltante: " + e.getMessage());
             return "No se pudo agregar el faltante. Intente nuevamente.";
         }
+    }
+
+    // ------------------------------------------------------------------ Ficha de Control Personal
+
+    public String obtenerSupervisoraDeServicio(int idServicio) {
+        String sql = "SELECT CONCAT(apellidos, ', ', nombres) AS sup "
+                   + "FROM personal "
+                   + "WHERE id_servicio = ? AND estado_registro = 'APROBADO' "
+                   + "  AND (cargo = 'SUPERVISORA I' OR nivel_rol = 'SUPERVISORA I') "
+                   + "LIMIT 1";
+        try (Connection con = abrir(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idServicio);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next() && rs.getString("sup") != null) {
+                    return rs.getString("sup").toUpperCase();
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error en TurnoDAO.obtenerSupervisoraDeServicio: " + e.getMessage());
+        }
+        return "POR ASIGNAR";
+    }
+
+    /**
+     * Obtiene los turnos programados de un colaborador específico para un mes y año,
+     * con fecha programada, servicio, código de turno, hora de ingreso y hora de salida.
+     */
+    public List<Map<String, Object>> obtenerTurnosFichaControlPersonal(int idPersonal, int anio, int mes) {
+        List<Map<String, Object>> lista = new ArrayList<>();
+        String sql = "SELECT pt.fecha, DAY(pt.fecha) AS dia_mes, "
+                   + "       DATE_FORMAT(pt.fecha, '%d/%m/%Y') AS fecha_fmt, "
+                   + "       pt.codigo_turno, pt.tipo_guardia, pt.horas, "
+                   + "       COALESCE(s.nombre, 'ENFERMERIA') AS nombre_servicio, "
+                   + "       COALESCE(mt.descripcion, CONCAT('Turno ', pt.codigo_turno)) AS descripcion_turno, "
+                   + "       COALESCE(TIME_FORMAT(mt.hora_inicio, '%H:%i'), 'NO APLICA') AS hora_ingreso, "
+                   + "       COALESCE(TIME_FORMAT(mt.hora_fin, '%H:%i'), 'NO APLICA') AS hora_salida, "
+                   + "       COALESCE(mt.color_badge, '#0284c7') AS color_badge "
+                   + "FROM programacion_turno pt "
+                   + "LEFT JOIN servicio s ON s.id_servicio = pt.id_servicio "
+                   + "LEFT JOIN matriz_turno mt ON mt.codigo = pt.codigo_turno "
+                   + "WHERE pt.id_personal = ? AND YEAR(pt.fecha) = ? AND MONTH(pt.fecha) = ? "
+                   + "ORDER BY pt.fecha ASC";
+        String[] diasSemana = {"", "LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO"};
+        try (Connection con = abrir(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idPersonal);
+            ps.setInt(2, anio);
+            ps.setInt(3, mes);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    String fechaIso = rs.getString("fecha");
+                    int diaMes = rs.getInt("dia_mes");
+                    String nomDia = "";
+                    try {
+                        int dow = java.time.LocalDate.parse(fechaIso).getDayOfWeek().getValue();
+                        nomDia = diasSemana[dow];
+                    } catch (Exception ignored) {}
+                    m.put("fecha", fechaIso);
+                    m.put("diaMes", diaMes);
+                    m.put("nombreDia", nomDia);
+                    m.put("fechaFormateada", rs.getString("fecha_fmt"));
+                    m.put("codigoTurno", rs.getString("codigo_turno"));
+                    m.put("descripcionTurno", rs.getString("descripcion_turno"));
+                    m.put("horaIngreso", rs.getString("hora_ingreso"));
+                    m.put("horaSalida", rs.getString("hora_salida"));
+                    m.put("tipoGuardia", rs.getString("tipo_guardia"));
+                    m.put("horas", rs.getDouble("horas"));
+                    m.put("nombreServicio", rs.getString("nombre_servicio"));
+                    m.put("colorBadge", rs.getString("color_badge"));
+                    lista.add(m);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error en TurnoDAO.obtenerTurnosFichaControlPersonal: " + e.getMessage());
+        }
+        return lista;
     }
 }

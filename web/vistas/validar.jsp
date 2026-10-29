@@ -283,6 +283,9 @@
                                                             data-archhab="${p.archivoHabilitacion}"
                                                             data-archdni="${p.archivoDni}"
                                                             data-fotoperfil="${p.fotoPerfil}"
+                                                            data-grupo="${p.grupoOcupacional}"
+                                                            data-rol="${p.rolSistema}"
+                                                            data-idservicio="${p.idServicio}"
                                                             data-estado="${p.estadoRegistro}"
                                                             style="background-color: #004884; color: #ffffff; border: none; border-radius: 8px; padding: 0.45rem 0.85rem; font-weight: 700; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: background 0.2s;"
                                                             onclick="mostrarDetalleFicha(this)">
@@ -306,8 +309,36 @@
                                 </table>
                             </div>
 
+                            <!-- Bloque de Asignación de Nivel y Servicio al Aprobar -->
+                            <div id="boxAsignacionAprobacion" style="display: none; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 12px; padding: 1rem 1.25rem; margin-top: 1.35rem;">
+                                <div style="font-size: 0.82rem; font-weight: 800; color: #004884; margin-bottom: 0.65rem;">
+                                    <i class="fa fa-user-gear" style="color: #0284c7;"></i> Asignación de Nivel / Rol y Servicio al Aprobar Solicitud
+                                </div>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem;">
+                                    <div>
+                                        <label style="display: block; font-size: 0.76rem; font-weight: 700; color: #334155; margin-bottom: 0.25rem;">Nivel / Rol de Acceso</label>
+                                        <select id="cboRolAprobar" style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #7dd3fc; padding: 0 0.65rem; font-size: 0.84rem; font-weight: 800; color: #004884; background: #ffffff;">
+                                            <option value="TECNICO">TECNICO</option>
+                                            <option value="LICENCIADO">LICENCIADO</option>
+                                            <option value="SUPERVISORA I">SUPERVISORA I</option>
+                                            <option value="SUPERVISORA II">SUPERVISORA II</option>
+                                            <option value="DIRECTORA">DIRECTORA</option>
+                                            <option value="ADMINISTRATIVO">ADMINISTRATIVO</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style="display: block; font-size: 0.76rem; font-weight: 700; color: #334155; margin-bottom: 0.25rem;">Servicio Inicial Asignado</label>
+                                        <select id="cboServicioAprobar" style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #cbd5e1; padding: 0 0.65rem; font-size: 0.84rem; font-weight: 700; color: #0f172a; background: #ffffff;">
+                                            <c:forEach items="${servicios}" var="srv">
+                                                <option value="${srv.idServicio}">${srv.nombre}</option>
+                                            </c:forEach>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- Botonera Inferior Global -->
-                            <div style="display: flex; gap: 1rem; align-items: center; margin-top: 1.75rem; border-top: 1px solid #f1f5f9; padding-top: 1.25rem; flex-wrap: wrap;">
+                            <div style="display: flex; gap: 1rem; align-items: center; margin-top: 1.25rem; border-top: 1px solid #f1f5f9; padding-top: 1.25rem; flex-wrap: wrap;">
                                 <button type="button" id="btnActAprobar" class="btn-val-aprobar" style="opacity: 0.45; pointer-events: none;" onclick="ejecutarAccionValidacion('APROBADO')">
                                     <i class="fa fa-check-circle"></i> Aprobar Ficha y Habilitar Acceso
                                 </button>
@@ -683,7 +714,18 @@
                 document.getElementById('rowDocCepVal').style.display = 'flex';
             }
 
-            // Habilitar botonera
+            // Habilitar botonera y bloque de asignación de nivel y servicio
+            const boxAsig = document.getElementById('boxAsignacionAprobacion');
+            if (boxAsig) boxAsig.style.display = 'block';
+            const cboRol = document.getElementById('cboRolAprobar');
+            if (cboRol) {
+                cboRol.value = d.rol || d.grupo || 'LICENCIADO';
+            }
+            const cboSrv = document.getElementById('cboServicioAprobar');
+            if (cboSrv && d.idservicio) {
+                cboSrv.value = d.idservicio;
+            }
+
             document.getElementById('lblFichaSel').innerText = 'Ficha seleccionada #' + fichaSeleccionadaId + ' • ' + d.nombre;
             ['btnActAprobar', 'btnActObservar', 'btnActRechazar'].forEach(id => {
                 const b = document.getElementById(id);
@@ -711,9 +753,12 @@
                 return;
             }
 
+            const rolSel = document.getElementById('cboRolAprobar') ? document.getElementById('cboRolAprobar').value : 'LICENCIADO';
+            const srvSel = document.getElementById('cboServicioAprobar') ? document.getElementById('cboServicioAprobar').value : '1';
+
             let confirmMsg = '';
             if (nuevoEstado === 'APROBADO') {
-                confirmMsg = '¿Está seguro de APROBAR este expediente tras validar los documentos probatorios?\n\nAl aprobar, el personal pasará a estado ACTIVO y se generarán sus credenciales provisionales para entrega.';
+                confirmMsg = '¿Está seguro de APROBAR este expediente tras validar los documentos probatorios?\n\nNivel asignado: ' + rolSel + '\nAl aprobar, el personal ingresará al Directorio y se generarán sus credenciales de acceso.';
             } else if (nuevoEstado === 'OBSERVADO') {
                 confirmMsg = '¿Desea marcar esta ficha como OBSERVADA?\n\nEl expediente requerirá subsanación por parte del colaborador.';
             } else if (nuevoEstado === 'RECHAZADO') {
@@ -721,7 +766,7 @@
             }
 
             if (confirm(confirmMsg)) {
-                window.location.href = 'Controlador?accion=cambiarestado&id=' + fichaSeleccionadaId + '&estado=' + nuevoEstado;
+                window.location.href = 'Controlador?accion=cambiarestado&id=' + fichaSeleccionadaId + '&estado=' + nuevoEstado + '&rol=' + encodeURIComponent(rolSel) + '&idServicio=' + encodeURIComponent(srvSel);
             }
         }
 
