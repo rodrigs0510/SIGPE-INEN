@@ -654,12 +654,12 @@
                 <div style="margin-bottom: 1rem;">
                     <label style="display: block; font-size: 0.82rem; font-weight: 800; color: #004884; margin-bottom: 0.35rem;">Nivel Jerárquico / Rol en el Sistema</label>
                     <select name="cboNivelRol" id="cboNivelRolSelect" style="width: 100%; height: 42px; border-radius: 8px; border: 2px solid #0284c7; padding: 0 0.75rem; font-size: 0.88rem; font-weight: 800; color: #004884; background: #f0f9ff;">
-                        <option value="TECNICO">TECNICO — Acceso a Mi Cuenta y Mi Ficha de Control</option>
-                        <option value="LICENCIADO">LICENCIADO — Acceso a Mi Cuenta y Mi Ficha de Control</option>
-                        <option value="SUPERVISORA I">SUPERVISORA I — Supervisión de Servicio y Rol de Turnos</option>
-                        <option value="SUPERVISORA II">SUPERVISORA II — Supervisión General de Áreas y Turnos</option>
-                        <option value="DIRECTORA">DIRECTORA — Dirección del Departamento de Enfermería</option>
-                        <option value="ADMINISTRATIVO">ADMINISTRATIVO — Acceso Total al Sistema</option>
+                        <option value="TECNICO">TECNICO</option>
+                        <option value="LICENCIADO">LICENCIADO</option>
+                        <option value="SUPERVISORA I">SUPERVISORA I</option>
+                        <option value="SUPERVISORA II">SUPERVISORA II</option>
+                        <option value="DIRECTORA">DIRECTORA</option>
+                        <option value="ADMINISTRATIVO">ADMINISTRATIVO</option>
                     </select>
                 </div>
 

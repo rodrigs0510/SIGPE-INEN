@@ -156,12 +156,12 @@
                 <input type="hidden" name="accion" value="cambiarvistarol">
                 <label><i class="fa fa-eye"></i> Vista según Nivel / Rol</label>
                 <select name="rolVista" onchange="this.form.submit()">
-                    <option value="ADMINISTRATIVO" ${rolMenu == 'ADMINISTRATIVO' ? 'selected' : ''}>ADMINISTRATIVO (Total)</option>
+                    <option value="ADMINISTRATIVO" ${rolMenu == 'ADMINISTRATIVO' ? 'selected' : ''}>ADMINISTRATIVO</option>
                     <option value="DIRECTORA" ${rolMenu == 'DIRECTORA' ? 'selected' : ''}>DIRECTORA</option>
                     <option value="SUPERVISORA II" ${rolMenu == 'SUPERVISORA II' ? 'selected' : ''}>SUPERVISORA II</option>
                     <option value="SUPERVISORA I" ${rolMenu == 'SUPERVISORA I' ? 'selected' : ''}>SUPERVISORA I</option>
-                    <option value="LICENCIADO" ${rolMenu == 'LICENCIADO' ? 'selected' : ''}>LICENCIADO (Enfermera/o)</option>
-                    <option value="TECNICO" ${rolMenu == 'TECNICO' ? 'selected' : ''}>TECNICO (Técnica/o Enf.)</option>
+                    <option value="LICENCIADO" ${rolMenu == 'LICENCIADO' ? 'selected' : ''}>LICENCIADO</option>
+                    <option value="TECNICO" ${rolMenu == 'TECNICO' ? 'selected' : ''}>TECNICO</option>
                 </select>
             </form>
         </div>
