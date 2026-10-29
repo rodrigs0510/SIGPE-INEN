@@ -98,18 +98,18 @@ public class PersonalDAO implements CRUD {
         p.setFechaNacimiento(getColString(rs, "fecha_nacimiento", ""));
         p.setCelularPersonal(getColString(rs, "celular_personal", ""));
         p.setCelularEmergencia(getColString(rs, "celular_emergencia", ""));
-        p.setCelularInstitucional(getColString(rs, "celular_institucional", "000000000"));
+        p.setCelularInstitucional(getColString(rs, "celular_institucional", "NO TIENE"));
         p.setCorreo(getColString(rs, "correo", ""));
         p.setDireccion(getColString(rs, "direccion", ""));
         p.setDistrito(getColString(rs, "distrito", "SURQUILLO"));
         p.setCodigoMarcaje(getColString(rs, "codigo_marcaje", "0000"));
         p.setFechaInicioLaboral(getColString(rs, "fecha_inicio_laboral", ""));
         p.setLaboroAnteriormente(getColString(rs, "laboro_anteriormente", "NO"));
-        p.setServicioAnterior(getColString(rs, "servicio_anterior", "NINGUNO"));
+        p.setServicioAnterior(getColString(rs, "servicio_anterior", "PERSONAL NUEVO"));
 
         p.setGradoAcademico(getColString(rs, "grado_academico", "LICENCIADO"));
         p.setCarrera(getColString(rs, "carrera", "ENFERMERÍA"));
-        p.setUniversidadInstituto(getColString(rs, "universidad_instituto", "NO ESPECIFICADO"));
+        p.setUniversidadInstituto(getColString(rs, "universidad_instituto", "NO APLICA"));
 
         p.setTieneEspecialidad(getColString(rs, "tiene_especialidad", "NO"));
         p.setEspecialidad1(getColString(rs, "especialidad1", ""));
@@ -131,7 +131,7 @@ public class PersonalDAO implements CRUD {
         p.setTieneDoctorado(getColString(rs, "tiene_doctorado", "NO"));
         p.setMencionDoctorado(getColString(rs, "mencion_doctorado", "NINGUNA"));
         p.setEstadoDoctorado(getColString(rs, "estado_doctorado", "NINGUNO"));
-        p.setIdiomas(getColString(rs, "idiomas", "ESPAÑOL (NATIVO)"));
+        p.setIdiomas(getColString(rs, "idiomas", "NINGUNO"));
 
         String cepNormalizado = CatalogoInenUtil.normalizarColegiaturaCep(grupoDb, getColString(rs, "colegiatura_cep", "0000"));
         p.setColegiaturaCep(cepNormalizado);

@@ -291,7 +291,7 @@ public class Controlador extends HttpServlet {
                     if ("SI".equalsIgnoreCase(tieneInst) && StringUtils.isNotBlank(StringUtils.getDigits(celInst))) {
                         perComp.setCelularInstitucional(StringUtils.getDigits(celInst));
                     } else if (tieneInst != null) {
-                        perComp.setCelularInstitucional("000000000");
+                        perComp.setCelularInstitucional("NO TIENE");
                     }
                     if (StringUtils.isNotBlank(correoUpd)) perComp.setCorreo(correoUpd.trim().toLowerCase());
                     if (StringUtils.isNotBlank(dirUpd)) perComp.setDireccion(CatalogoInenUtil.sanitizarMayusculas(dirUpd, perComp.getDireccion()));
@@ -913,7 +913,11 @@ public class Controlador extends HttpServlet {
         String mencionDoctorado = CatalogoInenUtil.sanitizarMayusculas(obtenerParametro(request, "txtMencionDoctorado"), "NINGUNA");
         String estadoDoctorado = CatalogoInenUtil.sanitizarMayusculas(obtenerParametro(request, "cboEstadoDoctorado", "txtEstadoDoctorado"), "NINGUNO");
 
-        String idiomas = CatalogoInenUtil.sanitizarMayusculas(obtenerParametro(request, "txtIdiomas"), "ESPAÑOL (NATIVO)");
+        String tieneIdiomas = CatalogoInenUtil.sanitizarMayusculas(obtenerParametro(request, "txtTieneIdiomas"), "NO");
+        String idiomasRaw = CatalogoInenUtil.sanitizarMayusculas(obtenerParametro(request, "txtIdiomas"), "NINGUNO");
+        String idiomas = ("SI".equalsIgnoreCase(tieneIdiomas) && StringUtils.isNotBlank(idiomasRaw) && !"NINGUNO".equalsIgnoreCase(idiomasRaw))
+                ? idiomasRaw
+                : "NINGUNO";
 
         String archSunedu = obtenerParametro(request, "txtArchivoSunedu");
         String archHab = obtenerParametro(request, "txtArchivoHabilitacion");
@@ -954,12 +958,12 @@ public class Controlador extends HttpServlet {
         p.setCelularPersonal(StringUtils.getDigits(celPersonal));
         p.setCelularEmergencia(StringUtils.getDigits(celEmergencia));
 
-        // Regla Celular Institucional: si es NO, guardar "000000000" en la BD
+        // Regla Celular Institucional: si es NO, guardar "NO TIENE" en la BD
         String digitosInst = StringUtils.getDigits(celInstitucional);
         if ("SI".equalsIgnoreCase(tieneCelInst) && StringUtils.isNotBlank(digitosInst) && !"000000000".equals(digitosInst)) {
             p.setCelularInstitucional(digitosInst);
         } else {
-            p.setCelularInstitucional("000000000");
+            p.setCelularInstitucional("NO TIENE");
         }
 
         String correo = obtenerParametro(request, "txtCorreo");
@@ -977,8 +981,12 @@ public class Controlador extends HttpServlet {
         p.setIdServicio(1);
         p.setFechaInicioLaboral(fechaInicio);
         p.setLaboroAnteriormente("SI".equalsIgnoreCase(laboroAnt) ? "SI" : "NO");
-        p.setServicioAnterior("SI".equalsIgnoreCase(laboroAnt) && StringUtils.isNotBlank(servAnt) ? servAnt : "NINGUNO");
-        p.setUniversidadInstituto(universidad);
+        p.setServicioAnterior("SI".equalsIgnoreCase(laboroAnt) && StringUtils.isNotBlank(servAnt) && !"NINGUNO".equalsIgnoreCase(servAnt) && !"PERSONAL NUEVO".equalsIgnoreCase(servAnt)
+                ? servAnt
+                : "PERSONAL NUEVO");
+        p.setUniversidadInstituto("ADMINISTRATIVO".equals(grupoOcup) && StringUtils.isNotBlank(universidad) && !"NO ESPECIFICADO".equalsIgnoreCase(universidad)
+                ? universidad
+                : "NO APLICA");
         p.setIdiomas(idiomas);
 
         if ("TECNICO".equals(grupoOcup)) {

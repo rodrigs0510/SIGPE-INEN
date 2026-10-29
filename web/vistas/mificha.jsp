@@ -273,24 +273,24 @@
                             <div class="p-3 p-md-4">
                                 <div class="row g-3">
                                     <div class="col-md-3">
-                                        <label class="form-label-sm-inst">Celular Personal (9 dígitos) *</label>
+                                        <label class="form-label-sm-inst">N° de Celular *</label>
                                         <input type="text" name="txtCelPersonal" class="form-control form-control-sm" value="<%= p.getCelularPersonal() %>" maxlength="9" required oninput="this.value=this.value.replace(/[^0-9]/g,'')">
                                     </div>
                                     <div class="col-md-3">
-                                        <label class="form-label-sm-inst">Celular de Emergencia (Familiar) *</label>
+                                        <label class="form-label-sm-inst">N° de Celular de Emergencia *</label>
                                         <input type="text" name="txtCelEmergencia" class="form-control form-control-sm" value="<%= p.getCelularEmergencia() %>" maxlength="9" required oninput="this.value=this.value.replace(/[^0-9]/g,'')">
                                     </div>
                                     <div class="col-md-3">
-                                        <label class="form-label-sm-inst">¿Celular Institucional?</label>
-                                        <% boolean tieneInst = p.getCelularInstitucional() != null && !p.getCelularInstitucional().equals("000000000") && !p.getCelularInstitucional().contains("NO CUENTA"); %>
+                                        <label class="form-label-sm-inst">¿Cuenta con Celular Institucional?</label>
+                                        <% boolean tieneInst = p.getCelularInstitucional() != null && !p.getCelularInstitucional().equals("000000000") && !p.getCelularInstitucional().equals("NO TIENE") && !p.getCelularInstitucional().contains("NO CUENTA"); %>
                                         <select name="txtTieneCelInst" id="selTieneCelInstFicha" class="form-select form-select-sm" onchange="toggleCelInstFicha()">
-                                            <option value="NO" <%= !tieneInst ? "selected" : "" %>>NO (000000000)</option>
-                                            <option value="SI" <%= tieneInst ? "selected" : "" %>>SÍ (SUPERVISORAS / JEFATURA)</option>
+                                            <option value="NO" <%= !tieneInst ? "selected" : "" %>>NO</option>
+                                            <option value="SI" <%= tieneInst ? "selected" : "" %>>SÍ</option>
                                         </select>
                                     </div>
                                     <div class="col-md-3">
-                                        <label class="form-label-sm-inst">N.° Celular Institucional</label>
-                                        <input type="text" name="txtCelInstitucional" id="inpCelInstFicha" class="form-control form-control-sm" value="<%= tieneInst ? p.getCelularInstitucional() : "000000000" %>" maxlength="9" <%= !tieneInst ? "readonly" : "" %>>
+                                        <label class="form-label-sm-inst">N° de Celular Institucional</label>
+                                        <input type="text" name="txtCelInstitucional" id="inpCelInstFicha" class="form-control form-control-sm" value="<%= tieneInst ? p.getCelularInstitucional() : "NO TIENE" %>" maxlength="9" <%= !tieneInst ? "readonly" : "" %>>
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label-sm-inst">Correo Electrónico *</label>
@@ -301,11 +301,11 @@
                                         <input type="text" name="cboDistrito" class="form-control form-control-sm" value="<%= p.getDistrito() %>" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()" required>
                                     </div>
                                     <div class="col-md-5">
-                                        <label class="form-label-sm-inst">Dirección Actual (En Mayúsculas) *</label>
+                                        <label class="form-label-sm-inst">Dirección Actual *</label>
                                         <input type="text" name="txtDireccion" class="form-control form-control-sm" value="<%= p.getDireccion() %>" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()" required>
                                     </div>
                                     <div class="col-md-12">
-                                        <label class="form-label-sm-inst">Idiomas y Nivel (Ej. ESPAÑOL (NATIVO), QUECHUA (INTERMEDIO), INGLES (BASICO))</label>
+                                        <label class="form-label-sm-inst">Idiomas</label>
                                         <input type="text" name="txtIdiomas" class="form-control form-control-sm" value="<%= p.getIdiomas() %>" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()">
                                     </div>
                                 </div>
@@ -476,10 +476,10 @@
                 const inp = document.getElementById('inpCelInstFicha');
                 if (sel === 'SI') {
                     inp.readOnly = false;
-                    if (inp.value === '000000000') inp.value = '';
+                    if (inp.value === 'NO TIENE' || inp.value === '000000000') inp.value = '';
                     inp.focus();
                 } else {
-                    inp.value = '000000000';
+                    inp.value = 'NO TIENE';
                     inp.readOnly = true;
                 }
             }

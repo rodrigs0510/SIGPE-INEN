@@ -685,16 +685,16 @@
             document.getElementById('mfCelular').innerText = d.celular || 'No registrado';
             document.getElementById('mfEmergencia').innerText = d.emergencia || 'No registrado';
             document.getElementById('mfCorreo').innerText = d.correo || 'No registrado';
-            document.getElementById('mfCelInst').innerText = (d.celinst && d.celinst !== '000000000') ? d.celinst : '000000000 (No cuenta con celular institucional)';
+            document.getElementById('mfCelInst').innerText = (d.celinst && d.celinst !== '000000000' && d.celinst !== 'NO TIENE') ? d.celinst : 'NO TIENE';
             document.getElementById('mfDistrito').innerText = d.distrito || 'LIMA';
             document.getElementById('mfDireccion').innerText = d.direccion || 'No registrada';
 
             document.getElementById('mfRegimen').innerText = d.regimen;
-            document.getElementById('mfMarcaje').innerText = (d.marcaje && d.marcaje !== '0000' && d.marcaje !== 'NINGUNO') ? d.marcaje : '0000 (Tercero / Sin marcaje)';
+            document.getElementById('mfMarcaje').innerText = (d.marcaje && d.marcaje !== '0000' && d.marcaje !== 'NINGUNO') ? d.marcaje : '0000';
             document.getElementById('mfFechaInicio').innerText = d.fechainicio || 'No registrada';
 
-            document.getElementById('mfLaboroAnt').innerText = d.laboroant === 'SI' ? 'Sí, ya laboró anteriormente en el INEN' : 'No, es su primer ingreso';
-            if (d.laboroant === 'SI' && d.servant && d.servant !== 'NINGUNO') {
+            document.getElementById('mfLaboroAnt').innerText = d.laboroant === 'SI' ? 'SÍ' : 'NO (PERSONAL NUEVO)';
+            if (d.laboroant === 'SI' && d.servant && d.servant !== 'NINGUNO' && d.servant !== 'PERSONAL NUEVO') {
                 document.getElementById('mfRowServAnt').style.display = 'flex';
                 document.getElementById('mfServAnt').innerText = d.servant;
             } else {
@@ -703,8 +703,8 @@
 
             document.getElementById('mfCarrera').innerText = d.carrera;
             document.getElementById('mfGrado').innerText = d.grado;
-            document.getElementById('mfUniv').innerText = d.univ || 'NO ESPECIFICADO';
-            document.getElementById('mfIdiomas').innerText = (d.idiomas && d.idiomas !== 'NINGUNO') ? d.idiomas : 'Solo Castellano (Ningún idioma adicional)';
+            document.getElementById('mfUniv').innerText = (d.univ && d.univ !== 'NO ESPECIFICADO') ? d.univ : 'NO APLICA';
+            document.getElementById('mfIdiomas').innerText = (d.idiomas && d.idiomas !== 'NINGUNO') ? d.idiomas : 'NINGUNO';
             document.getElementById('mfLblPdfSunedu').innerText = actualArchivoSunedu.split('/').pop();
 
             // Evaluación automática de Vigencia CEP con alerta si ya venció
