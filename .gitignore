@@ -10,6 +10,7 @@ backups/*.sql
 backups/*.zip
 backups/*.gz
 backups/*.log
+backups/*.csv
 
 # Archivos temporales y de IDE
 .idea/
