@@ -1,6 +1,24 @@
-﻿build/
-dist/
-nbproject/private/
+﻿# Artefactos compilados por Maven
+target/
+
+# Logs generados en ejecucion
 logs/
-*.class
 *.log
+
+# Respaldos locales pesados (se generan automaticamente con scripts/backup_bd.ps1)
+backups/*.sql
+backups/*.zip
+backups/*.gz
+backups/*.log
+
+# Archivos temporales y de IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+nb-configuration.xml
+nbproject/private/
+build/
+dist/
+*.class
