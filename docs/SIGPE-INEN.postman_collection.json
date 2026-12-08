@@ -1,0 +1,70 @@
+{
+  "info": {
+    "name": "SIGPE-INEN - Pruebas de API, Seguridad y Monitoreo",
+    "_postman_id": "sigpe-inen-2026-ci1",
+    "description": "Coleccion Postman oficial para validar endpoints REST, autenticacion X-API-Key, prevencion de SQLi/XSS y monitoreo (/api/health, /api/metrics) - Semanas 13, 14 y 16.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8082/SIGPE-INEN" },
+    { "key": "apiKey", "value": "SIGPE-INEN-2026-KEY" }
+  ],
+  "item": [
+    {
+      "name": "1. Monitoreo - Health Check (/api/health)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "2. Monitoreo - Metricas JSON (/api/metrics con X-API-Key)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+        "url": "{{baseUrl}}/api/metrics"
+      }
+    },
+    {
+      "name": "3. Monitoreo - Metricas Prometheus (/api/metrics?format=prometheus)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+        "url": "{{baseUrl}}/api/metrics?format=prometheus"
+      }
+    },
+    {
+      "name": "4. Seguridad API (Negativa) - /api/resumen sin X-API-Key (Esperado: 401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/resumen"
+      }
+    },
+    {
+      "name": "5. Funcional API - /api/resumen con X-API-Key (Esperado: 200)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+        "url": "{{baseUrl}}/api/resumen"
+      }
+    },
+    {
+      "name": "6. Funcional API - /api/marcaje?dni=72704535 con X-API-Key (Esperado: 200)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+        "url": "{{baseUrl}}/api/marcaje?dni=72704535"
+      }
+    },
+    {
+      "name": "7. Seguridad SQLi (Negativa) - /api/marcaje con inyeccion SQL (Esperado: 400)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+        "url": "{{baseUrl}}/api/marcaje?dni=72704535' OR '1'='1"
+      }
+    }
+  ]
+}
