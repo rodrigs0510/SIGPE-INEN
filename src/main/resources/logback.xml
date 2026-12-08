@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Carpeta de logs: usa Tomcat/logs si corre en servidor, o ./logs en pruebas Maven -->
+    <property name="LOG_DIR" value="${catalina.base:-.}/logs" />
+
+    <!-- 1. Consola estructurada con niveles (DEBUG, INFO, WARN, ERROR) -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} | %-5level | [trace=%X{traceId:--} user=%X{usuario:-ANONIMO} ip=%X{ip:-local}] | %logger{30} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 2. Archivo de texto rotativo diario (retencion de 30 dias - Semana 16) -->
+    <appender name="FILE_APP" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/sigpe-inen.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/sigpe-inen.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} | %-5level | user=%X{usuario:-ANONIMO} | ip=%X{ip:-local} | trace=%X{traceId:--} | %logger{30} | %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 3. Archivo de logs estructurados en formato JSON (Semana 16: buenas practicas de logging) -->
+    <appender name="FILE_JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/sigpe-inen-json.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/sigpe-inen-json.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>{"timestamp":"%d{yyyy-MM-dd'T'HH:mm:ss.SSS}","level":"%level","logger":"%logger{36}","user":"%X{usuario:-ANONIMO}","ip":"%X{ip:-local}","traceId":"%X{traceId:--}","message":"%replace(%replace(%msg){'\"','\\\''}){'\r?\n',' '}"}%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Nivel DEBUG para trazabilidad interna en paquetes del sistema, INFO en librerias externas -->
+    <logger name="Controlador" level="INFO" />
+    <logger name="ModeloDAO" level="INFO" />
+    <logger name="Filtro" level="INFO" />
+    <logger name="Config" level="DEBUG" />
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="FILE_APP" />
+        <appender-ref ref="FILE_JSON" />
+    </root>
+</configuration>
